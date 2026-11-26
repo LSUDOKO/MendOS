@@ -18,8 +18,10 @@ let fb: Fb | null = null;
 /** App Check first (AI Logic requires it), then AI, Auth, Firestore with offline cache, Remote Config. */
 export function initFirebase(): Fb | null {
   if (fb || !firebaseConfigured) return fb;
-  if (import.meta.env.DEV && import.meta.env.VITE_APPCHECK_DEBUG === "true") {
-    (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  // Dev only: "true" prints a new debug token to register; a registered token string is used as-is.
+  const debug = import.meta.env.VITE_APPCHECK_DEBUG;
+  if (import.meta.env.DEV && debug && debug !== "false") {
+    (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN = debug === "true" ? true : debug;
   }
   const app = initializeApp(firebaseConfig);
   const appCheck = initializeAppCheck(app, {
