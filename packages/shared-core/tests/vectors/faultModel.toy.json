@@ -1,0 +1,41 @@
+{
+  "faults": [
+    { "id": "power", "label": "No power", "prior": 1 },
+    { "id": "cable", "label": "Loose cable", "prior": 1 },
+    { "id": "isp", "label": "ISP outage", "prior": 1 },
+    { "id": "fine", "label": "Nothing wrong", "prior": 1, "healthy": true }
+  ],
+  "checks": [
+    {
+      "id": "useless", "question": "Is it Tuesday?", "effortSec": 1, "risk": 0, "results": ["yes", "no"],
+      "likelihoods": {}
+    },
+    {
+      "id": "power_led", "question": "Is the power LED on?", "effortSec": 5, "risk": 0, "results": ["on", "off"],
+      "likelihoods": {
+        "power": { "on": 0.02, "off": 0.98 },
+        "cable": { "on": 0.98, "off": 0.02 },
+        "isp": { "on": 0.98, "off": 0.02 },
+        "fine": { "on": 0.98, "off": 0.02 }
+      }
+    },
+    {
+      "id": "wan_led", "question": "Is the internet LED green?", "effortSec": 5, "risk": 0, "results": ["green", "amber", "off"],
+      "likelihoods": {
+        "power": { "green": 0.01, "amber": 0.01, "off": 0.98 },
+        "cable": { "green": 0.02, "amber": 0.08, "off": 0.9 },
+        "isp": { "green": 0.05, "amber": 0.9, "off": 0.05 },
+        "fine": { "green": 0.95, "amber": 0.03, "off": 0.02 }
+      }
+    },
+    {
+      "id": "call_isp", "question": "Call your ISP and ask about outages", "effortSec": 600, "risk": 0, "results": ["outage", "none"],
+      "likelihoods": {
+        "power": { "outage": 0.05, "none": 0.95 },
+        "cable": { "outage": 0.05, "none": 0.95 },
+        "isp": { "outage": 0.95, "none": 0.05 },
+        "fine": { "outage": 0.05, "none": 0.95 }
+      }
+    }
+  ]
+}
