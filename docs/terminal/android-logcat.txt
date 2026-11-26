@@ -1,0 +1,7 @@
+$ adb logcat | grep MendOS        # moto g34 5G, Android 15, debug APK, 27 Nov 2026
+I MendOS  : FirebaseAIOnDevice.checkStatus() = unavailable
+I MendOS.Ledger: IN_CLOUD diagnose hybrid PREFER_ON_DEVICE sent=225B 4443ms valid=true :: On-device AI is not available here; the SDK falls back to the cloud.
+I MendOS.Ledger: OFFLINE_PACK diagnose offline_pack - sent=0B 0ms valid=null :: No internet and no on-device model: using the offline repair pack.
+
+# Repair history after "Yes, fixed" (read from the Firestore snapshot listener):
+Drain pump filter clogged · washer · fixed · android · synced
