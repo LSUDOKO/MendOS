@@ -47,3 +47,18 @@ test("cloud path: real Firebase AI Logic call records IN_CLOUD", async ({ page }
   console.log("ledger:", (await page.locator(".drawer tbody tr").first().innerText()).replace(/\s+/g, " "));
   expect(badge).toMatch(/CLOUD/);
 });
+
+test("history shows logged repairs and the savings estimate", async ({ page }) => {
+  await page.goto("/#/history");
+  await expect(page.getByText("No repairs logged yet.")).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.setItem("mendos.repairs.local.v1", JSON.stringify([{
+      id: "t1", category: "washer", faultId: "drain_filter", faultLabel: "Drain filter blocked",
+      symptomSummary: "OE error", outcome: "fixed", replacementPriceUsd: [400, 700],
+      platform: "web", createdAt: Date.now(), synced: false,
+    }]));
+    dispatchEvent(new Event("mendos-repairs"));
+  });
+  await expect(page.getByRole("heading", { name: "Drain filter blocked" })).toBeVisible();
+  await expect(page.getByText("$400–$700")).toBeVisible();
+});
