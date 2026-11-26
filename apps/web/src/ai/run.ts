@@ -113,7 +113,8 @@ export async function diagnose(fb: Fb | null, i: DiagnoseInput): Promise<Diagnos
   if (i.noCloud && !(route.pipeline === "hybrid" && route.mode === "ONLY_ON_DEVICE")) {
     return fallback({ pipeline: "offline_pack", reason: "You chose not to send anything to the cloud; using the offline repair pack." }, "");
   }
-  if (route.pipeline !== "hybrid" || !fb) return fallback(route, fb ? "" : "Firebase is not configured");
+  if (!fb) return fallback({ pipeline: "offline_pack", reason: "AI is not configured in this build; using the offline repair pack." }, "");
+  if (route.pipeline !== "hybrid") return fallback(route, "");
 
   const mode = route.mode;
   const scrubbed = mode !== "ONLY_ON_DEVICE";
