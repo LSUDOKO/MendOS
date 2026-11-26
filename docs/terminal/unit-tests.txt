@@ -1,0 +1,17 @@
+
+> mendos@0.1.0 test
+> npm test --workspaces --if-present
+
+
+> @mendos/shared-core@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/arpit/Desktop/hackathon_projects/MendOS/packages/shared-core
+
+
+ Test Files  11 passed (11)
+      Tests  235 passed (235)
+   Start at  01:17:24
+   Duration  433ms (import 57%, transform 22%, tests 15%, worker 6%)
+
