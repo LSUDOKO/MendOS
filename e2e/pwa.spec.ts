@@ -1,0 +1,19 @@
+import { expect, test } from "@playwright/test";
+
+test("installable manifest and a service worker that reloads the app offline", async ({ page, context }) => {
+  await page.goto("/");
+  const manifest = await (await page.request.get("/manifest.webmanifest")).json();
+  expect(manifest.display).toBe("standalone");
+  expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
+
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "What's broken?" })).toBeVisible();
+
+  // The offline pack still diagnoses with no network at all.
+  await page.getByLabel("What is happening?").fill("No internet. The internet light is blinking amber.");
+  await page.getByRole("button", { name: "Diagnose" }).click();
+  await expect(page.getByRole("heading", { name: "Next check" })).toBeVisible();
+  await expect(page.locator(".badge").first()).toHaveText(/OFFLINE PACK/);
+});
