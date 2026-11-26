@@ -19,3 +19,7 @@ captures/
 .DS_Store
 !.env.example
 .playwright-mcp/
+# gemini-cli settings
+.gemini/
+# GitHub App credentials
+gha-creds-*.json
