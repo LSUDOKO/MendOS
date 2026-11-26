@@ -57,9 +57,10 @@ const model = getGenerativeModel(ai, {
 model.initializeDeviceModel((p) => console.log(`Download ${Math.round(p * 10000) / 100}%`));
 
 const result = await model.generateContent([promptText, imagePart]);  // imagePart = { inlineData: { data: base64, mimeType } }
-console.log(result.response.inferenceSource);   // "ON_DEVICE" | "IN_CLOUD"
+console.log(result.response.inferenceSource);   // "on_device" | "in_cloud" (InferenceSource.ON_DEVICE / IN_CLOUD)
 ```
 
+- **Verified in `firebase@13.4.0` typings (Nov 26, 2026):** `InferenceMode` values are lowercase strings (`"prefer_on_device"`, `"only_on_device"`, `"prefer_in_cloud"`, `"only_in_cloud"`); `response.inferenceSource` is optional and is `"on_device"` or `"in_cloud"`. `getGenerativeModel(ai, ModelParams | HybridParams)`; `HybridParams = { mode, onDeviceParams?: { createOptions?, promptOptions?: { responseConstraint? } }, inCloudParams?: ModelParams }`. MendOS maps these to the ledger labels `ON_DEVICE` / `IN_CLOUD`.
 - Modes: `PREFER_ON_DEVICE` (falls back to cloud), `ONLY_ON_DEVICE` (throws if unavailable; waits for download), `PREFER_IN_CLOUD` (falls back to on-device when offline), `ONLY_IN_CLOUD` (throws if cloud unavailable).
 - Model config is fixed for the instance's lifetime → create one instance per mode/config.
 - **On-device supports:** single-turn text, text + image (**JPEG/PNG only, max 9,216 tokens**), structured output (JSON/enum), streaming.
