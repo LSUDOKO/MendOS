@@ -1,0 +1,402 @@
+{
+ "packId": "starter-bike",
+ "version": 1,
+ "title": "Bicycle brakes and gears (rim or mechanical disc)",
+ "device": {
+  "category": "bike",
+  "brand": "generic",
+  "modelPattern": "*"
+ },
+ "reviewStatus": "needs_sources",
+ "sources": [],
+ "disclaimer": "Test brakes at walking pace before riding. Hydraulic brakes and e-bike batteries or motors are out of scope; see a bike shop.",
+ "faultModel": {
+  "faults": [
+   {
+    "id": "brake_pads",
+    "label": "Brake pads worn",
+    "prior": 0.25
+   },
+   {
+    "id": "brake_cable",
+    "label": "Brake cable stretched or needs adjusting",
+    "prior": 0.2
+   },
+   {
+    "id": "rim_dirty",
+    "label": "Rim or disc contaminated (oil, dirt)",
+    "prior": 0.15
+   },
+   {
+    "id": "gear_cable",
+    "label": "Gear cable tension off",
+    "prior": 0.25
+   },
+   {
+    "id": "chain_dry",
+    "label": "Chain dry or dirty",
+    "prior": 0.15
+   }
+  ],
+  "checks": [
+   {
+    "id": "lever_travel",
+    "question": "Does the brake lever pull almost to the handlebar?",
+    "effortSec": 10,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "brake_pads": {
+      "yes": 0.6,
+      "no": 0.4
+     },
+     "brake_cable": {
+      "yes": 0.85,
+      "no": 0.15
+     },
+     "rim_dirty": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "gear_cable": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "chain_dry": {
+      "yes": 0.1,
+      "no": 0.9
+     }
+    }
+   },
+   {
+    "id": "pad_grooves",
+    "question": "Look at the brake pads: are the grooves gone or is metal showing?",
+    "effortSec": 30,
+    "risk": 0,
+    "results": [
+     "worn",
+     "ok"
+    ],
+    "likelihoods": {
+     "brake_pads": {
+      "worn": 0.9,
+      "ok": 0.1
+     },
+     "brake_cable": {
+      "worn": 0.1,
+      "ok": 0.9
+     },
+     "rim_dirty": {
+      "worn": 0.1,
+      "ok": 0.9
+     },
+     "gear_cable": {
+      "worn": 0.1,
+      "ok": 0.9
+     },
+     "chain_dry": {
+      "worn": 0.1,
+      "ok": 0.9
+     }
+    }
+   },
+   {
+    "id": "squeal",
+    "question": "Do the brakes squeal or feel slippery?",
+    "effortSec": 10,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "brake_pads": {
+      "yes": 0.5,
+      "no": 0.5
+     },
+     "brake_cable": {
+      "yes": 0.15,
+      "no": 0.85
+     },
+     "rim_dirty": {
+      "yes": 0.85,
+      "no": 0.15
+     },
+     "gear_cable": {
+      "yes": 0.15,
+      "no": 0.85
+     },
+     "chain_dry": {
+      "yes": 0.15,
+      "no": 0.85
+     }
+    }
+   },
+   {
+    "id": "skips",
+    "question": "Does the chain skip or jump between gears?",
+    "effortSec": 20,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "brake_pads": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "brake_cable": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "rim_dirty": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "gear_cable": {
+      "yes": 0.85,
+      "no": 0.15
+     },
+     "chain_dry": {
+      "yes": 0.4,
+      "no": 0.6
+     }
+    }
+   },
+   {
+    "id": "chain_noise",
+    "question": "Is the chain noisy, squeaky or rusty-looking?",
+    "effortSec": 10,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "brake_pads": {
+      "yes": 0.15,
+      "no": 0.85
+     },
+     "brake_cable": {
+      "yes": 0.15,
+      "no": 0.85
+     },
+     "rim_dirty": {
+      "yes": 0.15,
+      "no": 0.85
+     },
+     "gear_cable": {
+      "yes": 0.15,
+      "no": 0.85
+     },
+     "chain_dry": {
+      "yes": 0.9,
+      "no": 0.1
+     }
+    }
+   }
+  ]
+ },
+ "ledTable": [],
+ "errorCodes": [],
+ "procedures": [
+  {
+   "id": "p_cable",
+   "faultId": "brake_cable",
+   "title": "Take up brake cable slack",
+   "hazardClass": "MECHANICAL",
+   "difficulty": 2,
+   "minutes": 10,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Put the bike on a stand or upside down.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Turn the barrel adjuster on the brake lever anticlockwise one or two turns.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Squeeze the lever: it should stop well before the handlebar.",
+     "requires": [
+      "s2"
+     ]
+    },
+    {
+     "id": "s4",
+     "text": "Spin the wheel to check the brake does not rub.",
+     "requires": [
+      "s3"
+     ],
+     "verify": "photo",
+     "expect": "Lever stops with a gap of at least two fingers"
+    }
+   ]
+  },
+  {
+   "id": "p_pads",
+   "faultId": "brake_pads",
+   "title": "Replace worn brake pads",
+   "hazardClass": "MECHANICAL",
+   "difficulty": 3,
+   "minutes": 25,
+   "tools": [
+    "4 mm or 5 mm hex key"
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Note how the old pad sits against the rim or disc.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Loosen the pad bolt and remove the old pad.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Fit the new pad the same way round, aligned with the braking surface, and tighten.",
+     "requires": [
+      "s2"
+     ]
+    },
+    {
+     "id": "s4",
+     "text": "Test the brake at walking pace before riding.",
+     "requires": [
+      "s3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_clean",
+   "faultId": "rim_dirty",
+   "title": "Clean the braking surface",
+   "hazardClass": "MECHANICAL",
+   "difficulty": 1,
+   "minutes": 10,
+   "tools": [
+    "clean cloth",
+    "rubbing alcohol"
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Wipe the rim or disc with a cloth and rubbing alcohol.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Lightly roughen glazed pads with fine sandpaper.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Test at walking pace.",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_gear",
+   "faultId": "gear_cable",
+   "title": "Tune the rear gears",
+   "hazardClass": "MECHANICAL",
+   "difficulty": 2,
+   "minutes": 15,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Shift to the smallest rear cog.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Turn the rear derailleur barrel adjuster anticlockwise a quarter turn at a time while turning the pedals and shifting up one gear.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Stop when shifts are quick and quiet in both directions.",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_chain",
+   "faultId": "chain_dry",
+   "title": "Clean and lube the chain",
+   "hazardClass": "MECHANICAL",
+   "difficulty": 1,
+   "minutes": 15,
+   "tools": [
+    "rag",
+    "chain lube"
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Wipe the chain with a rag while turning the pedals backwards.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Apply one drop of lube to each roller.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Wait 2 minutes, then wipe off the excess.",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "Brake pads (match your brake type)",
+   "priceRangeUsd": [
+    8,
+    25
+   ]
+  },
+  {
+   "name": "Chain lube",
+   "priceRangeUsd": [
+    6,
+    12
+   ]
+  }
+ ],
+ "replacementPriceUsd": [
+  200,
+  800
+ ]
+}
