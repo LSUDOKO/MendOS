@@ -1,0 +1,843 @@
+{
+ "packId": "starter-router-generic",
+ "version": 1,
+ "title": "Home router / modem (generic)",
+ "device": {
+  "category": "router",
+  "brand": "generic",
+  "modelPattern": "*"
+ },
+ "reviewStatus": "needs_sources",
+ "sources": [],
+ "disclaimer": "General guidance for common home routers. LED colours differ between brands; check your router's manual. Never open the router or its power adapter.",
+ "faultModel": {
+  "faults": [
+   {
+    "id": "power",
+    "label": "No power reaching the router (adapter or socket)",
+    "prior": 0.1
+   },
+   {
+    "id": "wan_cable",
+    "label": "Internet (WAN) cable loose or in the wrong port",
+    "prior": 0.14
+   },
+   {
+    "id": "isp_outage",
+    "label": "Outage at your internet provider",
+    "prior": 0.22
+   },
+   {
+    "id": "router_hung",
+    "label": "Router firmware has frozen and needs a restart",
+    "prior": 0.2
+   },
+   {
+    "id": "dhcp",
+    "label": "Laptop is not getting an IP address",
+    "prior": 0.07
+   },
+   {
+    "id": "dns",
+    "label": "Name lookup (DNS) is failing",
+    "prior": 0.07
+   },
+   {
+    "id": "wifi_radio",
+    "label": "Wi-Fi radio off, wrong band or out of range",
+    "prior": 0.1
+   },
+   {
+    "id": "client_only",
+    "label": "The router is fine; the problem is on this one device",
+    "prior": 0.1,
+    "healthy": true
+   }
+  ],
+  "checks": [
+   {
+    "id": "power_led",
+    "question": "Is the router's power light on?",
+    "phase": "power",
+    "effortSec": 5,
+    "risk": 0,
+    "results": [
+     "on",
+     "off"
+    ],
+    "clean": [
+     "on"
+    ],
+    "likelihoods": {
+     "power": {
+      "on": 0.03,
+      "off": 0.97
+     },
+     "wan_cable": {
+      "on": 0.97,
+      "off": 0.03
+     },
+     "isp_outage": {
+      "on": 0.97,
+      "off": 0.03
+     },
+     "router_hung": {
+      "on": 0.97,
+      "off": 0.03
+     },
+     "dhcp": {
+      "on": 0.97,
+      "off": 0.03
+     },
+     "dns": {
+      "on": 0.97,
+      "off": 0.03
+     },
+     "wifi_radio": {
+      "on": 0.97,
+      "off": 0.03
+     },
+     "client_only": {
+      "on": 0.97,
+      "off": 0.03
+     }
+    }
+   },
+   {
+    "id": "other_devices",
+    "question": "Does any other phone or laptop have internet right now?",
+    "phase": "power",
+    "effortSec": 20,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "clean": [],
+    "likelihoods": {
+     "power": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "wan_cable": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "isp_outage": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "router_hung": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "dhcp": {
+      "yes": 0.4,
+      "no": 0.6
+     },
+     "dns": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "wifi_radio": {
+      "yes": 0.35,
+      "no": 0.65
+     },
+     "client_only": {
+      "yes": 0.92,
+      "no": 0.08
+     }
+    }
+   },
+   {
+    "id": "wan_port",
+    "question": "Is the internet cable firmly in the port marked WAN / Internet (often a different colour)?",
+    "phase": "link",
+    "effortSec": 30,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "clean": [
+     "yes"
+    ],
+    "likelihoods": {
+     "power": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "wan_cable": {
+      "yes": 0.15,
+      "no": 0.85
+     },
+     "isp_outage": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "router_hung": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "dhcp": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "dns": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "wifi_radio": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "client_only": {
+      "yes": 0.97,
+      "no": 0.03
+     }
+    }
+   },
+   {
+    "id": "wan_led",
+    "question": "What does the Internet / WAN light show?",
+    "phase": "wan",
+    "effortSec": 5,
+    "risk": 0,
+    "results": [
+     "green",
+     "amber_or_red",
+     "off",
+     "blinking"
+    ],
+    "clean": [
+     "green"
+    ],
+    "likelihoods": {
+     "power": {
+      "green": 0.01,
+      "amber_or_red": 0.01,
+      "off": 0.97,
+      "blinking": 0.01
+     },
+     "wan_cable": {
+      "green": 0.03,
+      "amber_or_red": 0.25,
+      "off": 0.62,
+      "blinking": 0.1
+     },
+     "isp_outage": {
+      "green": 0.06,
+      "amber_or_red": 0.62,
+      "off": 0.12,
+      "blinking": 0.2
+     },
+     "router_hung": {
+      "green": 0.25,
+      "amber_or_red": 0.35,
+      "off": 0.15,
+      "blinking": 0.25
+     },
+     "dhcp": {
+      "green": 0.85,
+      "amber_or_red": 0.05,
+      "off": 0.05,
+      "blinking": 0.05
+     },
+     "dns": {
+      "green": 0.85,
+      "amber_or_red": 0.05,
+      "off": 0.05,
+      "blinking": 0.05
+     },
+     "wifi_radio": {
+      "green": 0.85,
+      "amber_or_red": 0.05,
+      "off": 0.05,
+      "blinking": 0.05
+     },
+     "client_only": {
+      "green": 0.88,
+      "amber_or_red": 0.04,
+      "off": 0.04,
+      "blinking": 0.04
+     }
+    }
+   },
+   {
+    "id": "isp_status",
+    "question": "Does your provider's status page, app or phone line (use mobile data) report an outage?",
+    "phase": "wan",
+    "effortSec": 120,
+    "risk": 0,
+    "results": [
+     "outage",
+     "none"
+    ],
+    "clean": [
+     "none"
+    ],
+    "likelihoods": {
+     "power": {
+      "outage": 0.04,
+      "none": 0.96
+     },
+     "wan_cable": {
+      "outage": 0.04,
+      "none": 0.96
+     },
+     "isp_outage": {
+      "outage": 0.8,
+      "none": 0.2
+     },
+     "router_hung": {
+      "outage": 0.04,
+      "none": 0.96
+     },
+     "dhcp": {
+      "outage": 0.04,
+      "none": 0.96
+     },
+     "dns": {
+      "outage": 0.04,
+      "none": 0.96
+     },
+     "wifi_radio": {
+      "outage": 0.04,
+      "none": 0.96
+     },
+     "client_only": {
+      "outage": 0.04,
+      "none": 0.96
+     }
+    }
+   },
+   {
+    "id": "restart",
+    "question": "Unplug the router for 30 seconds, plug it back in, wait 3 minutes. Is the internet back?",
+    "phase": "wan",
+    "effortSec": 240,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "clean": [],
+    "likelihoods": {
+     "power": {
+      "yes": 0.06,
+      "no": 0.94
+     },
+     "wan_cable": {
+      "yes": 0.06,
+      "no": 0.94
+     },
+     "isp_outage": {
+      "yes": 0.06,
+      "no": 0.94
+     },
+     "router_hung": {
+      "yes": 0.88,
+      "no": 0.12
+     },
+     "dhcp": {
+      "yes": 0.4,
+      "no": 0.6
+     },
+     "dns": {
+      "yes": 0.3,
+      "no": 0.7
+     },
+     "wifi_radio": {
+      "yes": 0.06,
+      "no": 0.94
+     },
+     "client_only": {
+      "yes": 0.2,
+      "no": 0.8
+     }
+    }
+   },
+   {
+    "id": "got_ip",
+    "question": "On the laptop, does the network details page show an IP address that starts with 192.168, 10. or 172.?",
+    "phase": "ip",
+    "effortSec": 60,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no_or_169"
+    ],
+    "clean": [
+     "yes"
+    ],
+    "likelihoods": {
+     "power": {
+      "yes": 0.95,
+      "no_or_169": 0.05
+     },
+     "wan_cable": {
+      "yes": 0.95,
+      "no_or_169": 0.05
+     },
+     "isp_outage": {
+      "yes": 0.95,
+      "no_or_169": 0.05
+     },
+     "router_hung": {
+      "yes": 0.95,
+      "no_or_169": 0.05
+     },
+     "dhcp": {
+      "yes": 0.05,
+      "no_or_169": 0.95
+     },
+     "dns": {
+      "yes": 0.95,
+      "no_or_169": 0.05
+     },
+     "wifi_radio": {
+      "yes": 0.3,
+      "no_or_169": 0.7
+     },
+     "client_only": {
+      "yes": 0.95,
+      "no_or_169": 0.05
+     }
+    }
+   },
+   {
+    "id": "ip_vs_name",
+    "question": "Does http://1.1.1.1 open in the browser while normal website names do not?",
+    "phase": "dns",
+    "effortSec": 45,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "clean": [
+     "no"
+    ],
+    "likelihoods": {
+     "power": {
+      "yes": 0.04,
+      "no": 0.96
+     },
+     "wan_cable": {
+      "yes": 0.04,
+      "no": 0.96
+     },
+     "isp_outage": {
+      "yes": 0.04,
+      "no": 0.96
+     },
+     "router_hung": {
+      "yes": 0.04,
+      "no": 0.96
+     },
+     "dhcp": {
+      "yes": 0.04,
+      "no": 0.96
+     },
+     "dns": {
+      "yes": 0.9,
+      "no": 0.1
+     },
+     "wifi_radio": {
+      "yes": 0.04,
+      "no": 0.96
+     },
+     "client_only": {
+      "yes": 0.04,
+      "no": 0.96
+     }
+    }
+   },
+   {
+    "id": "wifi_list",
+    "question": "Does the laptop see your Wi-Fi network name in the list, with 2 or more bars?",
+    "phase": "wifi",
+    "effortSec": 20,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "clean": [
+     "yes"
+    ],
+    "likelihoods": {
+     "power": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "wan_cable": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "isp_outage": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "router_hung": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "dhcp": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "dns": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "wifi_radio": {
+      "yes": 0.12,
+      "no": 0.88
+     },
+     "client_only": {
+      "yes": 0.95,
+      "no": 0.05
+     }
+    }
+   }
+  ]
+ },
+ "ledTable": [
+  {
+   "led": "Power",
+   "color": "off",
+   "cadence": "OFF",
+   "meaning": "No power",
+   "faultHints": [
+    "power"
+   ]
+  },
+  {
+   "led": "Internet",
+   "color": "amber",
+   "cadence": "SOLID",
+   "meaning": "No connection to the provider on many brands",
+   "faultHints": [
+    "isp_outage",
+    "wan_cable",
+    "router_hung"
+   ]
+  },
+  {
+   "led": "Internet",
+   "color": "amber",
+   "cadence": "FAST_BLINK",
+   "meaning": "Trying to connect to the provider",
+   "faultHints": [
+    "isp_outage",
+    "router_hung"
+   ]
+  },
+  {
+   "led": "Internet",
+   "color": "off",
+   "cadence": "OFF",
+   "meaning": "No cable signal on the WAN port",
+   "faultHints": [
+    "wan_cable",
+    "power"
+   ]
+  },
+  {
+   "led": "Internet",
+   "color": "green",
+   "cadence": "SOLID",
+   "meaning": "Connected",
+   "faultHints": [
+    "client_only",
+    "dns",
+    "dhcp",
+    "wifi_radio"
+   ]
+  },
+  {
+   "led": "Wi-Fi",
+   "color": "off",
+   "cadence": "OFF",
+   "meaning": "Wi-Fi radio switched off",
+   "faultHints": [
+    "wifi_radio"
+   ]
+  }
+ ],
+ "errorCodes": [],
+ "procedures": [
+  {
+   "id": "p_power",
+   "faultId": "power",
+   "title": "Get power back to the router",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Check the power adapter is pushed fully into the router and the wall socket.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Plug a lamp or phone charger into the same socket to check the socket works. If it doesn't, try another socket.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "If the router still has no light on a working socket, the adapter may have failed. Note its voltage and amps (for example 12 V 1.5 A) for a replacement.",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_wan",
+   "faultId": "wan_cable",
+   "title": "Reseat the internet cable",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Find the cable coming from the wall, modem or fibre box.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Unplug it from the router and plug it into the port labelled WAN or Internet until it clicks.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Wait 1 minute. The Internet light should turn solid green or white.",
+     "requires": [
+      "s2"
+     ],
+     "waitSec": 60,
+     "verify": "photo",
+     "expect": "Internet/WAN LED solid green or white"
+    }
+   ]
+  },
+  {
+   "id": "p_isp",
+   "faultId": "isp_outage",
+   "title": "Provider outage: wait and report",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 10,
+   "tools": [
+    "phone with mobile data"
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Leave the router on. Restarting it during an outage does not help.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Report the outage to your provider (app or phone) and note the reference number.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "When the provider says it is fixed, check the Internet light is green.",
+     "requires": [
+      "s2"
+     ],
+     "verify": "photo",
+     "expect": "Internet/WAN LED solid green or white"
+    }
+   ]
+  },
+  {
+   "id": "p_restart",
+   "faultId": "router_hung",
+   "title": "Restart the router properly",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Unplug the router's power adapter from the wall.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Wait 30 seconds.",
+     "requires": [
+      "s1"
+     ],
+     "waitSec": 30
+    },
+    {
+     "id": "s3",
+     "text": "Plug it back in and wait 3 minutes for all lights to settle. Do not press the reset pinhole; that erases your settings.",
+     "requires": [
+      "s2"
+     ],
+     "waitSec": 180
+    },
+    {
+     "id": "s4",
+     "text": "Check the Internet light is solid green or white.",
+     "requires": [
+      "s3"
+     ],
+     "verify": "photo",
+     "expect": "Internet/WAN LED solid green or white"
+    }
+   ]
+  },
+  {
+   "id": "p_dhcp",
+   "faultId": "dhcp",
+   "title": "Get a fresh IP address",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 2,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Turn Wi-Fi off on the laptop, wait 10 seconds, turn it back on.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "If there is still no address, choose 'Forget this network' and reconnect with your Wi-Fi password.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "If it still fails, restart the router (unplug for 30 seconds).",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_dns",
+   "faultId": "dns",
+   "title": "Work around a DNS failure",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 2,
+   "minutes": 10,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Restart the router (unplug for 30 seconds) to clear its DNS cache.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "If names still fail, set the laptop's DNS server to 1.1.1.1 or 8.8.8.8 in its network settings.",
+     "requires": [
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_wifi",
+   "faultId": "wifi_radio",
+   "title": "Bring the Wi-Fi back",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 10,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Check the router's Wi-Fi light. Many routers have a Wi-Fi on/off button; press it once if the light is off.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Move closer to the router, or plug the laptop in with a network cable to confirm the internet works.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "If only the 5 GHz network is missing, use the 2.4 GHz one (it reaches further).",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_client",
+   "faultId": "client_only",
+   "title": "The router looks fine: fix this device",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Restart this laptop or phone.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Turn off any VPN and check airplane mode is off.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Forget the Wi-Fi network and reconnect.",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "Replacement power adapter (match voltage, amps and plug size)",
+   "priceRangeUsd": [
+    8,
+    20
+   ]
+  },
+  {
+   "name": "Cat 6 network cable",
+   "priceRangeUsd": [
+    4,
+    10
+   ]
+  }
+ ],
+ "replacementPriceUsd": [
+  40,
+  150
+ ]
+}
