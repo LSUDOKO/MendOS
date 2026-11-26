@@ -1,0 +1,10 @@
+$ cd apps/android && ./gradlew :core:test   (JDK 21, Kotlin 2.4.21)
+  CadenceTest              tests=  2 failures=0 errors=0
+  DecideRouteTest          tests=  5 failures=0 errors=0
+  FsmTest                  tests=  5 failures=0 errors=0
+  NetworkPhasesTest        tests=  6 failures=0 errors=0
+  NextBestCheckTest        tests=  9 failures=0 errors=0
+  PacksTest                tests=  8 failures=0 errors=0
+  SafetyGateTest           tests=  8 failures=0 errors=0
+  ScrubberTest             tests=  7 failures=0 errors=0
+BUILD SUCCESSFUL: 50 tests, 0 failures
