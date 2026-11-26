@@ -23,8 +23,12 @@ export type DiagnoseInput = {
   deviceHint?: string;
   cadence?: string;
   errorCode?: string;
+  /** Fault ids from the matching repair pack, so the model's hypotheses line up with the engine. */
+  allowedFaults?: string[];
   photo?: { base64: string; mimeType: "image/jpeg" | "image/png"; bytes: number; sensitive: boolean };
   consentCloud: boolean;
+  /** User cancelled the Trust Receipt: nothing may leave the device. */
+  noCloud?: boolean;
   onDevice: OnDeviceStatus;
 };
 
@@ -42,6 +46,7 @@ function promptText(i: DiagnoseInput) {
     device: i.deviceHint ?? "unknown",
     ledCadence: i.cadence ?? "not given",
     errorCode: i.errorCode ?? "none",
+    ...(i.allowedFaults?.length ? { useFaultIdsFrom: i.allowedFaults } : {}),
   };
   return { facts, text: `${PROMPT}\nFacts: ${JSON.stringify(facts)}` };
 }
@@ -105,6 +110,9 @@ export async function diagnose(fb: Fb | null, i: DiagnoseInput): Promise<Diagnos
     return { kind: "fallback", route: r, why };
   };
 
+  if (i.noCloud && !(route.pipeline === "hybrid" && route.mode === "ONLY_ON_DEVICE")) {
+    return fallback({ pipeline: "offline_pack", reason: "You chose not to send anything to the cloud; using the offline repair pack." }, "");
+  }
   if (route.pipeline !== "hybrid" || !fb) return fallback(route, fb ? "" : "Firebase is not configured");
 
   const mode = route.mode;
