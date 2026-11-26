@@ -1,0 +1,504 @@
+{
+ "leak": [
+  {
+   "text": "NetGear label. SSID: NetGear_149D  Wi-Fi Key: m9epxbc5udnv  MAC: 1D:6D:13:2C:DE:D6  S/N: 272D1371C1  WPS PIN: 39673100",
+   "secrets": [
+    "m9epxbc5udnv",
+    "1D:6D:13:2C:DE:D6",
+    "272D1371C1",
+    "39673100",
+    "NetGear_149D"
+   ]
+  },
+  {
+   "text": "TP-Link label. SSID: TPLink_9FAE  Wi-Fi Key: eudvku5yfdvv  MAC: 60:BE:31:20:1E:69  S/N: FDAEEB9757  WPS PIN: 20986393",
+   "secrets": [
+    "eudvku5yfdvv",
+    "60:BE:31:20:1E:69",
+    "FDAEEB9757",
+    "20986393",
+    "TPLink_9FAE"
+   ]
+  },
+  {
+   "text": "FritzBox label. SSID: FritzBox_CB0E  Wi-Fi Key: kwcdtqf3me8s  MAC: D7:14:27:A0:AE:B3  S/N: FE228F219E  WPS PIN: 48197765",
+   "secrets": [
+    "kwcdtqf3me8s",
+    "D7:14:27:A0:AE:B3",
+    "FE228F219E",
+    "48197765",
+    "FritzBox_CB0E"
+   ]
+  },
+  {
+   "text": "Huawei label. SSID: Huawei_5477  Wi-Fi Key: nfwdsbg3ke2h  MAC: CB:C8:FE:29:55:E5  S/N: C84D8DBC74  WPS PIN: 21138017",
+   "secrets": [
+    "nfwdsbg3ke2h",
+    "CB:C8:FE:29:55:E5",
+    "C84D8DBC74",
+    "21138017",
+    "Huawei_5477"
+   ]
+  },
+  {
+   "text": "Sagemcom label. SSID: Sagemcom_3A13  Wi-Fi Key: as5vfjkaequn  MAC: A3:40:1B:E9:C8:CB  S/N: CC3FC1626E  WPS PIN: 31783965",
+   "secrets": [
+    "as5vfjkaequn",
+    "A3:40:1B:E9:C8:CB",
+    "CC3FC1626E",
+    "31783965",
+    "Sagemcom_3A13"
+   ]
+  },
+  {
+   "text": "Arris label. SSID: Arris_8F50  Wi-Fi Key: aveud9nwac6g  MAC: C0:4C:81:B1:BA:F2  S/N: 33FEFF9243  WPS PIN: 55987803",
+   "secrets": [
+    "aveud9nwac6g",
+    "C0:4C:81:B1:BA:F2",
+    "33FEFF9243",
+    "55987803",
+    "Arris_8F50"
+   ]
+  },
+  {
+   "text": "Linksys label. SSID: Linksys_08F8  Wi-Fi Key: g99tnezu8a3t  MAC: 98:2E:85:BB:55:B6  S/N: 7A767C76FB  WPS PIN: 13889649",
+   "secrets": [
+    "g99tnezu8a3t",
+    "98:2E:85:BB:55:B6",
+    "7A767C76FB",
+    "13889649",
+    "Linksys_08F8"
+   ]
+  },
+  {
+   "text": "Zyxel label. SSID: Zyxel_5DA2  Wi-Fi Key: gzw9nr482n9n  MAC: 29:70:34:74:F0:64  S/N: A6F0FB23C6  WPS PIN: 74160468",
+   "secrets": [
+    "gzw9nr482n9n",
+    "29:70:34:74:F0:64",
+    "A6F0FB23C6",
+    "74160468",
+    "Zyxel_5DA2"
+   ]
+  },
+  {
+   "text": "Technicolor label. SSID: Technicolor_8697  Wi-Fi Key: 492prp29c2ff  MAC: 41:0E:4D:EE:4A:F2  S/N: B440034D66  WPS PIN: 13757254",
+   "secrets": [
+    "492prp29c2ff",
+    "41:0E:4D:EE:4A:F2",
+    "B440034D66",
+    "13757254",
+    "Technicolor_8697"
+   ]
+  },
+  {
+   "text": "ASUS label. SSID: ASUS_1768  Wi-Fi Key: 3vmjuq5eb82n  MAC: EA:D7:42:4D:09:E1  S/N: 50454F31AF  WPS PIN: 24241764",
+   "secrets": [
+    "3vmjuq5eb82n",
+    "EA:D7:42:4D:09:E1",
+    "50454F31AF",
+    "24241764",
+    "ASUS_1768"
+   ]
+  },
+  {
+   "text": "Admin password: b3dtrua378 Default gateway 192.168.0.1 MAC address 20-E2-A6-66-8D-E7",
+   "secrets": [
+    "b3dtrua378",
+    "20-E2-A6-66-8D-E7",
+    "192.168.0.1"
+   ]
+  },
+  {
+   "text": "Admin password: tu4st9hzt7 Default gateway 192.168.1.1 MAC address 84-67-E5-46-D5-3E",
+   "secrets": [
+    "tu4st9hzt7",
+    "84-67-E5-46-D5-3E",
+    "192.168.1.1"
+   ]
+  },
+  {
+   "text": "Admin password: prmcyhqcgy Default gateway 192.168.2.1 MAC address 9B-3E-4F-BB-49-81",
+   "secrets": [
+    "prmcyhqcgy",
+    "9B-3E-4F-BB-49-81",
+    "192.168.2.1"
+   ]
+  },
+  {
+   "text": "Admin password: 7e9rh29dp7 Default gateway 192.168.3.1 MAC address F9-53-72-52-DC-CE",
+   "secrets": [
+    "7e9rh29dp7",
+    "F9-53-72-52-DC-CE",
+    "192.168.3.1"
+   ]
+  },
+  {
+   "text": "Admin password: mqgnmc2nam Default gateway 192.168.4.1 MAC address EA-E1-09-C4-A9-97",
+   "secrets": [
+    "mqgnmc2nam",
+    "EA-E1-09-C4-A9-97",
+    "192.168.4.1"
+   ]
+  },
+  {
+   "text": "Admin password: t9cd84h7dc Default gateway 192.168.5.1 MAC address 87-8B-14-5C-8A-42",
+   "secrets": [
+    "t9cd84h7dc",
+    "87-8B-14-5C-8A-42",
+    "192.168.5.1"
+   ]
+  },
+  {
+   "text": "Admin password: 5q68y59jpe Default gateway 192.168.6.1 MAC address FD-A7-2D-8E-1D-5D",
+   "secrets": [
+    "5q68y59jpe",
+    "FD-A7-2D-8E-1D-5D",
+    "192.168.6.1"
+   ]
+  },
+  {
+   "text": "Admin password: q7cj9axc4j Default gateway 192.168.7.1 MAC address 2A-71-22-87-3E-E8",
+   "secrets": [
+    "q7cj9axc4j",
+    "2A-71-22-87-3E-E8",
+    "192.168.7.1"
+   ]
+  },
+  {
+   "text": "Admin password: amuq88jweb Default gateway 192.168.8.1 MAC address 7A-38-52-86-19-5C",
+   "secrets": [
+    "amuq88jweb",
+    "7A-38-52-86-19-5C",
+    "192.168.8.1"
+   ]
+  },
+  {
+   "text": "Admin password: g8kxkt3gkr Default gateway 192.168.9.1 MAC address 5B-8A-B1-09-80-12",
+   "secrets": [
+    "g8kxkt3gkr",
+    "5B-8A-B1-09-80-12",
+    "192.168.9.1"
+   ]
+  },
+  {
+   "text": "WPA2 Key = aa2tugtsh8rdy5xq",
+   "secrets": [
+    "aa2tugtsh8rdy5xq"
+   ]
+  },
+  {
+   "text": "Network Key:aa2tugtsh8 (5GHz)",
+   "secrets": [
+    "aa2tugtsh8"
+   ]
+  },
+  {
+   "text": "WPA2 Key = ysu57ptkzghmg57z",
+   "secrets": [
+    "ysu57ptkzghmg57z"
+   ]
+  },
+  {
+   "text": "Network Key:ysu57ptkzg (5GHz)",
+   "secrets": [
+    "ysu57ptkzg"
+   ]
+  },
+  {
+   "text": "WPA2 Key = 2xepnb5eacx27jqf",
+   "secrets": [
+    "2xepnb5eacx27jqf"
+   ]
+  },
+  {
+   "text": "Network Key:2xepnb5eac (5GHz)",
+   "secrets": [
+    "2xepnb5eac"
+   ]
+  },
+  {
+   "text": "WPA2 Key = bcy5p6tykwhzkbrf",
+   "secrets": [
+    "bcy5p6tykwhzkbrf"
+   ]
+  },
+  {
+   "text": "Network Key:bcy5p6tykw (5GHz)",
+   "secrets": [
+    "bcy5p6tykw"
+   ]
+  },
+  {
+   "text": "WPA2 Key = fjrajn9mumhb97kg",
+   "secrets": [
+    "fjrajn9mumhb97kg"
+   ]
+  },
+  {
+   "text": "Network Key:fjrajn9mum (5GHz)",
+   "secrets": [
+    "fjrajn9mum"
+   ]
+  },
+  {
+   "text": "WPA2 Key = nfampcsjtxght3ac",
+   "secrets": [
+    "nfampcsjtxght3ac"
+   ]
+  },
+  {
+   "text": "Network Key:nfampcsjtx (5GHz)",
+   "secrets": [
+    "nfampcsjtx"
+   ]
+  },
+  {
+   "text": "WPA2 Key = j5cepvbpakkxhcv9",
+   "secrets": [
+    "j5cepvbpakkxhcv9"
+   ]
+  },
+  {
+   "text": "Network Key:j5cepvbpak (5GHz)",
+   "secrets": [
+    "j5cepvbpak"
+   ]
+  },
+  {
+   "text": "WPA2 Key = t63ey7z47wp3m2se",
+   "secrets": [
+    "t63ey7z47wp3m2se"
+   ]
+  },
+  {
+   "text": "Network Key:t63ey7z47w (5GHz)",
+   "secrets": [
+    "t63ey7z47w"
+   ]
+  },
+  {
+   "text": "Modem IMEI 354920868288909 SIM slot",
+   "secrets": [
+    "354920868288909"
+   ]
+  },
+  {
+   "text": "Modem IMEI 353100251678008 SIM slot",
+   "secrets": [
+    "353100251678008"
+   ]
+  },
+  {
+   "text": "Modem IMEI 353740718818174 SIM slot",
+   "secrets": [
+    "353740718818174"
+   ]
+  },
+  {
+   "text": "Modem IMEI 351433377617409 SIM slot",
+   "secrets": [
+    "351433377617409"
+   ]
+  },
+  {
+   "text": "Modem IMEI 353192544992070 SIM slot",
+   "secrets": [
+    "353192544992070"
+   ]
+  },
+  {
+   "text": "Modem IMEI 357413748477718 SIM slot",
+   "secrets": [
+    "357413748477718"
+   ]
+  },
+  {
+   "text": "Contact user0.gkc8@example.org or call +44 7584 118354 for support",
+   "secrets": [
+    "user0.gkc8@example.org",
+    "+44 7584 118354"
+   ]
+  },
+  {
+   "text": "Contact user1.krc5@example.org or call +44 7618 571283 for support",
+   "secrets": [
+    "user1.krc5@example.org",
+    "+44 7618 571283"
+   ]
+  },
+  {
+   "text": "Contact user2.jpg8@example.org or call +44 7315 178237 for support",
+   "secrets": [
+    "user2.jpg8@example.org",
+    "+44 7315 178237"
+   ]
+  },
+  {
+   "text": "Contact user3.vce2@example.org or call +44 7636 374526 for support",
+   "secrets": [
+    "user3.vce2@example.org",
+    "+44 7636 374526"
+   ]
+  },
+  {
+   "text": "Contact user4.9new@example.org or call +44 7939 762352 for support",
+   "secrets": [
+    "user4.9new@example.org",
+    "+44 7939 762352"
+   ]
+  },
+  {
+   "text": "Contact user5.tj7d@example.org or call +44 7820 482927 for support",
+   "secrets": [
+    "user5.tj7d@example.org",
+    "+44 7820 482927"
+   ]
+  },
+  {
+   "text": "BSSID 7FFC050FEC94 channel 6",
+   "secrets": [
+    "7FFC050FEC94"
+   ]
+  },
+  {
+   "text": "MAC dbca.3a0a.ac36",
+   "secrets": [
+    "dbca.3a0a.ac36"
+   ]
+  },
+  {
+   "text": "BSSID 098B2CC2BD81 channel 6",
+   "secrets": [
+    "098B2CC2BD81"
+   ]
+  },
+  {
+   "text": "MAC 8319.478d.a6bd",
+   "secrets": [
+    "8319.478d.a6bd"
+   ]
+  },
+  {
+   "text": "BSSID 0C621DE49F14 channel 6",
+   "secrets": [
+    "0C621DE49F14"
+   ]
+  },
+  {
+   "text": "MAC 5fda.9988.c79f",
+   "secrets": [
+    "5fda.9988.c79f"
+   ]
+  },
+  {
+   "text": "BSSID C35526F7EAED channel 6",
+   "secrets": [
+    "C35526F7EAED"
+   ]
+  },
+  {
+   "text": "MAC 4672.5a2a.7b86",
+   "secrets": [
+    "4672.5a2a.7b86"
+   ]
+  },
+  {
+   "text": "BSSID 0DCD6C8A1F8B channel 6",
+   "secrets": [
+    "0DCD6C8A1F8B"
+   ]
+  },
+  {
+   "text": "MAC 4628.7cce.d904",
+   "secrets": [
+    "4628.7cce.d904"
+   ]
+  },
+  {
+   "text": "IPv6 fe80::1dff:02ce:e737:443e on LAN",
+   "secrets": [
+    "fe80::1dff:02ce:e737:443e"
+   ]
+  },
+  {
+   "text": "IPv6 fe80::2104:7194:8d33:296c on LAN",
+   "secrets": [
+    "fe80::2104:7194:8d33:296c"
+   ]
+  },
+  {
+   "text": "IPv6 fe80::8700:9e8a:7f77:0d91 on LAN",
+   "secrets": [
+    "fe80::8700:9e8a:7f77:0d91"
+   ]
+  },
+  {
+   "text": "IPv6 fe80::06fd:287d:b7f1:adbc on LAN",
+   "secrets": [
+    "fe80::06fd:287d:b7f1:adbc"
+   ]
+  },
+  {
+   "text": "psk=hunter2hunter2",
+   "secrets": [
+    "hunter2hunter2"
+   ]
+  },
+  {
+   "text": "Passphrase: correct-horse-battery",
+   "secrets": [
+    "correct-horse-battery"
+   ]
+  },
+  {
+   "text": "Serial Number: ABC12345678",
+   "secrets": [
+    "ABC12345678"
+   ]
+  },
+  {
+   "text": "SN:X9Y8Z7W6",
+   "secrets": [
+    "X9Y8Z7W6"
+   ]
+  },
+  {
+   "text": "Kennwort: Geheim123",
+   "secrets": [
+    "Geheim123"
+   ]
+  },
+  {
+   "text": "pwd=letmein99",
+   "secrets": [
+    "letmein99"
+   ]
+  }
+ ],
+ "safe": [
+  {
+   "text": "Washer shows error E24 after the rinse cycle",
+   "mustKeep": "E24"
+  },
+  {
+   "text": "Router model RT-AX58U, internet LED amber",
+   "mustKeep": "RT-AX58U"
+  },
+  {
+   "text": "Monitor 27 inch, 19V 1.3A power brick",
+   "mustKeep": "19V"
+  },
+  {
+   "text": "Fault code F21 drain pump",
+   "mustKeep": "F21"
+  },
+  {
+   "text": "Bike 11-speed chain skips",
+   "mustKeep": "11-speed"
+  },
+  {
+   "text": "Takes 30 seconds to boot",
+   "mustKeep": "30 seconds"
+  }
+ ]
+}
