@@ -1,0 +1,363 @@
+{
+ "packId": "starter-monitor-lcd",
+ "version": 1,
+ "title": "LCD monitor with external power brick (generic)",
+ "device": {
+  "category": "monitor",
+  "brand": "generic",
+  "modelPattern": "*"
+ },
+ "reviewStatus": "needs_sources",
+ "sources": [],
+ "disclaimer": "Only external checks. Never open the monitor or its power brick: they contain capacitors that hold a dangerous charge.",
+ "faultModel": {
+  "faults": [
+   {
+    "id": "cable",
+    "label": "Video cable loose or wrong input selected",
+    "prior": 0.3
+   },
+   {
+    "id": "psu_brick",
+    "label": "External power brick has failed",
+    "prior": 0.2
+   },
+   {
+    "id": "socket",
+    "label": "Power socket or power strip is off",
+    "prior": 0.12
+   },
+   {
+    "id": "source",
+    "label": "Computer is asleep or not sending a signal",
+    "prior": 0.2
+   },
+   {
+    "id": "internal",
+    "label": "Internal power board fault (do not open; needs a pro)",
+    "prior": 0.18
+   }
+  ],
+  "checks": [
+   {
+    "id": "power_light",
+    "question": "Does the monitor's power light come on?",
+    "effortSec": 5,
+    "risk": 0,
+    "results": [
+     "on",
+     "amber",
+     "off"
+    ],
+    "likelihoods": {
+     "cable": {
+      "on": 0.3,
+      "amber": 0.65,
+      "off": 0.05
+     },
+     "psu_brick": {
+      "on": 0.02,
+      "amber": 0.03,
+      "off": 0.95
+     },
+     "socket": {
+      "on": 0.02,
+      "amber": 0.03,
+      "off": 0.95
+     },
+     "source": {
+      "on": 0.3,
+      "amber": 0.65,
+      "off": 0.05
+     },
+     "internal": {
+      "on": 0.1,
+      "amber": 0.1,
+      "off": 0.8
+     }
+    }
+   },
+   {
+    "id": "brick_led",
+    "question": "If it has an external power brick, is the brick's light on?",
+    "effortSec": 10,
+    "risk": 0,
+    "results": [
+     "on",
+     "off",
+     "no_light"
+    ],
+    "likelihoods": {
+     "cable": {
+      "on": 0.6,
+      "off": 0.05,
+      "no_light": 0.35
+     },
+     "psu_brick": {
+      "on": 0.05,
+      "off": 0.6,
+      "no_light": 0.35
+     },
+     "socket": {
+      "on": 0.03,
+      "off": 0.62,
+      "no_light": 0.35
+     },
+     "source": {
+      "on": 0.6,
+      "off": 0.05,
+      "no_light": 0.35
+     },
+     "internal": {
+      "on": 0.6,
+      "off": 0.05,
+      "no_light": 0.35
+     }
+    }
+   },
+   {
+    "id": "other_socket",
+    "question": "Plug a lamp or charger into the same socket. Does it work?",
+    "effortSec": 30,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "cable": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "psu_brick": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "socket": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "source": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "internal": {
+      "yes": 0.97,
+      "no": 0.03
+     }
+    }
+   },
+   {
+    "id": "input_button",
+    "question": "Press the monitor's input/source button. Does 'No signal' appear?",
+    "effortSec": 15,
+    "risk": 0,
+    "results": [
+     "no_signal",
+     "nothing"
+    ],
+    "likelihoods": {
+     "cable": {
+      "no_signal": 0.85,
+      "nothing": 0.15
+     },
+     "psu_brick": {
+      "no_signal": 0.02,
+      "nothing": 0.98
+     },
+     "socket": {
+      "no_signal": 0.02,
+      "nothing": 0.98
+     },
+     "source": {
+      "no_signal": 0.85,
+      "nothing": 0.15
+     },
+     "internal": {
+      "no_signal": 0.1,
+      "nothing": 0.9
+     }
+    }
+   },
+   {
+    "id": "other_cable",
+    "question": "Try a different cable or another computer. Does a picture appear?",
+    "effortSec": 120,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "cable": {
+      "yes": 0.9,
+      "no": 0.1
+     },
+     "psu_brick": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "socket": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "source": {
+      "yes": 0.85,
+      "no": 0.15
+     },
+     "internal": {
+      "yes": 0.05,
+      "no": 0.95
+     }
+    }
+   }
+  ]
+ },
+ "ledTable": [
+  {
+   "led": "Power",
+   "color": "amber",
+   "cadence": "SOLID",
+   "meaning": "Standby: powered but no video signal",
+   "faultHints": [
+    "cable",
+    "source"
+   ]
+  },
+  {
+   "led": "Power",
+   "color": "off",
+   "cadence": "OFF",
+   "meaning": "No power",
+   "faultHints": [
+    "psu_brick",
+    "socket",
+    "internal"
+   ]
+  }
+ ],
+ "errorCodes": [],
+ "procedures": [
+  {
+   "id": "p_cable",
+   "faultId": "cable",
+   "title": "Reseat the video cable and pick the right input",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Unplug and firmly re-plug the video cable (HDMI, DisplayPort or USB-C) at both ends.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Press the input/source button until the correct input is selected.",
+     "requires": [
+      "s1"
+     ],
+     "verify": "photo",
+     "expect": "Picture on the screen"
+    }
+   ]
+  },
+  {
+   "id": "p_brick",
+   "faultId": "psu_brick",
+   "title": "Replace the external power brick",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 2,
+   "minutes": 15,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Unplug the brick from the wall.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Read the label: output voltage (V), current (A) and plug size.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Buy a replacement with the same voltage and plug, and equal or higher amps. Do not open the old brick.",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_socket",
+   "faultId": "socket",
+   "title": "Fix the power source",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Switch the socket or power strip on, or use another socket.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Check the monitor's power light comes on.",
+     "requires": [
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_source",
+   "faultId": "source",
+   "title": "Wake the computer",
+   "hazardClass": "LOW_VOLTAGE_DC",
+   "difficulty": 1,
+   "minutes": 2,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Move the mouse or press a key.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "If the computer is off, switch it on and wait for it to start.",
+     "requires": [
+      "s1"
+     ]
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "Replacement monitor power adapter (match V, A, plug)",
+   "priceRangeUsd": [
+    12,
+    35
+   ]
+  },
+  {
+   "name": "HDMI or DisplayPort cable",
+   "priceRangeUsd": [
+    6,
+    15
+   ]
+  }
+ ],
+ "replacementPriceUsd": [
+  100,
+  350
+ ]
+}
