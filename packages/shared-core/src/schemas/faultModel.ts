@@ -14,6 +14,8 @@ export const FaultModel = z.object({
         effortSec: z.number().nonnegative(),
         risk: z.number().min(0).max(1),
         results: z.array(z.string()).min(2),
+        // Results that show this check's layer is healthy (R4 phase gates).
+        clean: z.array(z.string()).optional(),
         // likelihoods[faultId][result] = P(result | fault); missing faults use a uniform distribution.
         likelihoods: z.record(z.string(), z.record(z.string(), z.number().min(0).max(1))),
       }),
