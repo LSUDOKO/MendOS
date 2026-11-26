@@ -16,7 +16,7 @@ export function start(proc: Procedure, confirmationsRequired: boolean): FsmState
 const lastDoneAt = (state: FsmState, step: ProcedureStep) =>
   Math.max(0, ...step.requires.map((r) => state.done[r] ?? 0));
 
-export function status(proc: Procedure, state: FsmState, step: ProcedureStep, now: number): StepStatus {
+export function status(_proc: Procedure, state: FsmState, step: ProcedureStep, now: number): StepStatus {
   if (state.done[step.id] !== undefined) return "done";
   if (state.pendingVerify === step.id) return "needs_verify";
   if (!state.confirmationsAccepted) return "locked";
