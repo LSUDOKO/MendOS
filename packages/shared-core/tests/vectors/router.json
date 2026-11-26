@@ -1,0 +1,474 @@
+[
+ {
+  "name": "live online",
+  "ctx": {
+   "feature": "voice",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": true,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "cloud_live"
+  }
+ },
+ {
+  "name": "live offline",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": false,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": true,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "deterministic"
+  }
+ },
+ {
+  "name": "pdf online",
+  "ctx": {
+   "feature": "manual",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "pdf"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "cloud_pdf"
+  }
+ },
+ {
+  "name": "pdf offline",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": false,
+   "onDevice": "available",
+   "inputs": [
+    "pdf"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "offline_pack"
+  }
+ },
+ {
+  "name": "pdf no consent",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "pdf"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": false
+  },
+  "expect": {
+   "pipeline": "deterministic"
+  }
+ },
+ {
+  "name": "finder tools",
+  "ctx": {
+   "feature": "finder",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": true,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "cloud_grounded"
+  }
+ },
+ {
+  "name": "pack compile",
+  "ctx": {
+   "feature": "packCompile",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": true,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "cloud_template"
+  }
+ },
+ {
+  "name": "audio offline",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": false,
+   "onDevice": "available",
+   "inputs": [
+    "audio"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "offline_pack"
+  }
+ },
+ {
+  "name": "sensitive nano",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "raw_photo_sensitive",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "ONLY_ON_DEVICE"
+  }
+ },
+ {
+  "name": "sensitive no nano",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "raw_photo_sensitive",
+   "online": true,
+   "onDevice": "unavailable",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "offline_pack"
+  }
+ },
+ {
+  "name": "sensitive downloading",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "raw_photo_sensitive",
+   "online": true,
+   "onDevice": "downloading",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "offline_pack"
+  }
+ },
+ {
+  "name": "offline nano",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": false,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "ONLY_ON_DEVICE"
+  }
+ },
+ {
+  "name": "offline no nano",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": false,
+   "onDevice": "unavailable",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "offline_pack"
+  }
+ },
+ {
+  "name": "language hi",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "hi-IN",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "PREFER_IN_CLOUD"
+  }
+ },
+ {
+  "name": "language en-GB",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en-GB",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "PREFER_ON_DEVICE"
+  }
+ },
+ {
+  "name": "too big",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 5000,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "ONLY_IN_CLOUD"
+  }
+ },
+ {
+  "name": "uncertain consent",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true,
+   "uncertainty": 0.8
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "PREFER_IN_CLOUD"
+  }
+ },
+ {
+  "name": "uncertain no consent",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": false,
+   "uncertainty": 0.8
+  },
+  "expect": {
+   "pipeline": "defer_to_pro"
+  }
+ },
+ {
+  "name": "uncertain at threshold",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true,
+   "uncertainty": 0.6
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "PREFER_IN_CLOUD"
+  }
+ },
+ {
+  "name": "certain",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true,
+   "uncertainty": 0.2
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "PREFER_ON_DEVICE"
+  }
+ },
+ {
+  "name": "default nano",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "available",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "PREFER_ON_DEVICE"
+  }
+ },
+ {
+  "name": "default moto g34",
+  "ctx": {
+   "feature": "diagnose",
+   "sensitivity": "public",
+   "online": true,
+   "onDevice": "unavailable",
+   "inputs": [
+    "text",
+    "image"
+   ],
+   "needsTools": false,
+   "needsLive": false,
+   "language": "en",
+   "approxTokens": 500,
+   "userConsentCloud": true
+  },
+  "expect": {
+   "pipeline": "hybrid",
+   "mode": "PREFER_ON_DEVICE"
+  }
+ }
+]
