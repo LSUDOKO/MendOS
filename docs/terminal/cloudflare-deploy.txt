@@ -1,0 +1,24 @@
+ ⛅️ wrangler 4.168.0
+────────────────────
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+🌀 Building list of assets...
+✨ Read 9 files from the assets directory /home/arpit/Desktop/hackathon_projects/MendOS/site/dist
+🌀 Starting asset upload...
+🌀 Found 8 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /shots/05-safety-lock.png
++ /shots/06-guided-steps.png
++ /shots/07-history.png
++ /shots/04-routing-ledger.png
++ /shots/03-cloud-diagnosis.png
++ /shots/02-trust-receipt.png
++ /shots/01-router-offline-next-check.png
+Uploaded 2 of 8 assets
+Uploaded 5 of 8 assets
+Uploaded 8 of 8 assets
+✨ Success! Uploaded 8 files (3.42 sec)
+Total Upload: 0.34 KiB / gzip: 0.25 KiB
+Uploaded mendos (8.08 sec)
+Deployed mendos triggers (2.36 sec)
+  https://mendos.adoranto737.workers.dev
+Current Version ID: b86c6dfd-7f80-4090-89f6-9d0cec961702

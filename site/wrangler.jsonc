@@ -1,0 +1,6 @@
+{
+  // Static project page (eval results + screenshots), built by build.mjs.
+  "name": "mendos",
+  "compatibility_date": "2026-11-26",
+  "assets": { "directory": "./dist" }
+}
