@@ -23,6 +23,7 @@ captures/
 .gemini/*
 !.gemini/config.yaml
 !.gemini/styleguide.md
+!.gemini/commands/
 # GitHub App credentials
 gha-creds-*.json
 apps/android/app/google-services.json
