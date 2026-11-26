@@ -25,7 +25,10 @@ export async function logRepair(fb: Fb | null, r: Omit<RepairLog, "id" | "create
   const uid = fb?.auth.currentUser?.uid;
   if (fb && uid) {
     // Not awaited: with the persistent cache this resolves only after the server acks, which offline may be never.
-    void addDoc(collection(fb.db, "users", uid, "repairs"), { ...clean, createdAt: serverTimestamp() });
+    // Firestore rejects undefined values, so drop them (e.g. no replacement price in the pack).
+    const data = Object.fromEntries(Object.entries(clean).filter(([, v]) => v !== undefined));
+    void addDoc(collection(fb.db, "users", uid, "repairs"), { ...data, createdAt: serverTimestamp() })
+      .catch((e) => console.error("Repair log was not saved:", e));
     return;
   }
   const local: RepairLog = { ...clean, id: crypto.randomUUID(), createdAt: Date.now(), synced: false };
@@ -42,11 +45,15 @@ export function watchRepairs(fb: Fb | null, cb: (rows: RepairLog[]) => void): ()
     return () => removeEventListener("mendos-repairs", emitLocal);
   }
   const q = query(collection(fb.db, "users", uid, "repairs"), orderBy("createdAt", "desc"));
-  return onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
-    const remote = snap.docs.map((d) => {
+  let remote: RepairLog[] = [];
+  const emit = () => cb([...remote, ...readLocal()]);
+  addEventListener("mendos-repairs", emit);
+  const stop = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
+    remote = snap.docs.map((d) => {
       const x = d.data({ serverTimestamps: "estimate" });
       return { ...(x as Omit<RepairLog, "id" | "createdAt" | "synced">), id: d.id, createdAt: x.createdAt?.toMillis?.() ?? Date.now(), synced: !d.metadata.hasPendingWrites };
     });
-    cb([...remote, ...readLocal()]);
+    emit();
   });
+  return () => { stop(); removeEventListener("mendos-repairs", emit); };
 }
