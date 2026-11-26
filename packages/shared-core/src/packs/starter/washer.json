@@ -1,0 +1,576 @@
+{
+ "packId": "starter-washer-frontload",
+ "version": 1,
+ "title": "Front-loading washing machine (generic)",
+ "device": {
+  "category": "washer",
+  "brand": "generic",
+  "modelPattern": "*"
+ },
+ "reviewStatus": "needs_sources",
+ "sources": [],
+ "disclaimer": "General guidance for front-loaders. Always unplug the machine first. Never open the back panel or touch the control board, motor or heater.",
+ "faultModel": {
+  "faults": [
+   {
+    "id": "drain_filter",
+    "label": "Drain pump filter clogged",
+    "prior": 0.35
+   },
+   {
+    "id": "drain_hose",
+    "label": "Drain hose kinked or blocked",
+    "prior": 0.15
+   },
+   {
+    "id": "water_supply",
+    "label": "Water tap closed or inlet hose kinked",
+    "prior": 0.15
+   },
+   {
+    "id": "door_latch",
+    "label": "Door not fully closed",
+    "prior": 0.1
+   },
+   {
+    "id": "unbalanced",
+    "label": "Load unbalanced",
+    "prior": 0.12
+   },
+   {
+    "id": "pump_failed",
+    "label": "Drain pump has failed (needs a technician)",
+    "prior": 0.13
+   }
+  ],
+  "checks": [
+   {
+    "id": "standing_water",
+    "question": "Is there water left in the drum after the cycle?",
+    "effortSec": 10,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "drain_filter": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "drain_hose": {
+      "yes": 0.9,
+      "no": 0.1
+     },
+     "water_supply": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "door_latch": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "unbalanced": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "pump_failed": {
+      "yes": 0.95,
+      "no": 0.05
+     }
+    }
+   },
+   {
+    "id": "pump_hum",
+    "question": "During drain, do you hear the pump humming?",
+    "effortSec": 30,
+    "risk": 0,
+    "results": [
+     "hum",
+     "silent"
+    ],
+    "likelihoods": {
+     "drain_filter": {
+      "hum": 0.75,
+      "silent": 0.25
+     },
+     "drain_hose": {
+      "hum": 0.85,
+      "silent": 0.15
+     },
+     "water_supply": {
+      "hum": 0.5,
+      "silent": 0.5
+     },
+     "door_latch": {
+      "hum": 0.5,
+      "silent": 0.5
+     },
+     "unbalanced": {
+      "hum": 0.5,
+      "silent": 0.5
+     },
+     "pump_failed": {
+      "hum": 0.15,
+      "silent": 0.85
+     }
+    }
+   },
+   {
+    "id": "hose_check",
+    "question": "Is the grey drain hose behind the machine straight, not kinked or squashed?",
+    "effortSec": 60,
+    "risk": 0,
+    "results": [
+     "straight",
+     "kinked"
+    ],
+    "likelihoods": {
+     "drain_filter": {
+      "straight": 0.95,
+      "kinked": 0.05
+     },
+     "drain_hose": {
+      "straight": 0.1,
+      "kinked": 0.9
+     },
+     "water_supply": {
+      "straight": 0.95,
+      "kinked": 0.05
+     },
+     "door_latch": {
+      "straight": 0.95,
+      "kinked": 0.05
+     },
+     "unbalanced": {
+      "straight": 0.95,
+      "kinked": 0.05
+     },
+     "pump_failed": {
+      "straight": 0.95,
+      "kinked": 0.05
+     }
+    }
+   },
+   {
+    "id": "tap_open",
+    "question": "Is the water tap behind the machine fully open?",
+    "effortSec": 30,
+    "risk": 0,
+    "results": [
+     "open",
+     "closed"
+    ],
+    "likelihoods": {
+     "drain_filter": {
+      "open": 0.97,
+      "closed": 0.03
+     },
+     "drain_hose": {
+      "open": 0.97,
+      "closed": 0.03
+     },
+     "water_supply": {
+      "open": 0.2,
+      "closed": 0.8
+     },
+     "door_latch": {
+      "open": 0.97,
+      "closed": 0.03
+     },
+     "unbalanced": {
+      "open": 0.97,
+      "closed": 0.03
+     },
+     "pump_failed": {
+      "open": 0.97,
+      "closed": 0.03
+     }
+    }
+   },
+   {
+    "id": "fills",
+    "question": "Does water come into the drum when a cycle starts?",
+    "effortSec": 60,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "drain_filter": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "drain_hose": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "water_supply": {
+      "yes": 0.05,
+      "no": 0.95
+     },
+     "door_latch": {
+      "yes": 0.2,
+      "no": 0.8
+     },
+     "unbalanced": {
+      "yes": 0.95,
+      "no": 0.05
+     },
+     "pump_failed": {
+      "yes": 0.95,
+      "no": 0.05
+     }
+    }
+   },
+   {
+    "id": "door_click",
+    "question": "Does the door click when closed and the door-lock light come on?",
+    "effortSec": 10,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "drain_filter": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "drain_hose": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "water_supply": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "door_latch": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "unbalanced": {
+      "yes": 0.97,
+      "no": 0.03
+     },
+     "pump_failed": {
+      "yes": 0.97,
+      "no": 0.03
+     }
+    }
+   },
+   {
+    "id": "spin_shake",
+    "question": "Does it shake hard or stop during the spin?",
+    "effortSec": 30,
+    "risk": 0,
+    "results": [
+     "yes",
+     "no"
+    ],
+    "likelihoods": {
+     "drain_filter": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "drain_hose": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "water_supply": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "door_latch": {
+      "yes": 0.1,
+      "no": 0.9
+     },
+     "unbalanced": {
+      "yes": 0.9,
+      "no": 0.1
+     },
+     "pump_failed": {
+      "yes": 0.1,
+      "no": 0.9
+     }
+    }
+   }
+  ]
+ },
+ "ledTable": [],
+ "errorCodes": [
+  {
+   "code": "E18",
+   "meaning": "Drain problem (Bosch, Siemens)",
+   "faultHints": [
+    "drain_filter",
+    "drain_hose",
+    "pump_failed"
+   ]
+  },
+  {
+   "code": "E21",
+   "meaning": "Drain problem on some brands",
+   "faultHints": [
+    "drain_filter",
+    "drain_hose"
+   ]
+  },
+  {
+   "code": "E24",
+   "meaning": "Drain problem on some brands",
+   "faultHints": [
+    "drain_filter",
+    "drain_hose"
+   ]
+  },
+  {
+   "code": "F21",
+   "meaning": "Long drain (Whirlpool)",
+   "faultHints": [
+    "drain_filter",
+    "drain_hose",
+    "pump_failed"
+   ]
+  },
+  {
+   "code": "OE",
+   "meaning": "Drain error (LG)",
+   "faultHints": [
+    "drain_filter",
+    "drain_hose",
+    "pump_failed"
+   ]
+  },
+  {
+   "code": "5E",
+   "meaning": "Drain error (Samsung, also 5C / SE)",
+   "faultHints": [
+    "drain_filter",
+    "drain_hose",
+    "pump_failed"
+   ]
+  },
+  {
+   "code": "IE",
+   "meaning": "Water inlet error (LG)",
+   "faultHints": [
+    "water_supply"
+   ]
+  },
+  {
+   "code": "4E",
+   "meaning": "Water supply error (Samsung, also 4C)",
+   "faultHints": [
+    "water_supply"
+   ]
+  },
+  {
+   "code": "UE",
+   "meaning": "Unbalanced load (LG, Samsung)",
+   "faultHints": [
+    "unbalanced"
+   ]
+  },
+  {
+   "code": "DE",
+   "meaning": "Door error (LG dE, Samsung dE / dC)",
+   "faultHints": [
+    "door_latch"
+   ]
+  }
+ ],
+ "procedures": [
+  {
+   "id": "p_filter",
+   "faultId": "drain_filter",
+   "title": "Clean the drain pump filter",
+   "hazardClass": "WATER_LOW_RISK",
+   "difficulty": 2,
+   "minutes": 20,
+   "tools": [
+    "towel",
+    "shallow tray",
+    "coin or flat screwdriver"
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Unplug the machine.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Open the small flap at the bottom front corner. Put a towel and a shallow tray under it.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "If there is a thin emergency drain hose, pull it out, unplug its cap and let water drain into the tray. Close it again.",
+     "requires": [
+      "s2"
+     ]
+    },
+    {
+     "id": "s4",
+     "text": "Turn the filter cap anticlockwise slowly. More water will come out; pause and empty the tray as needed.",
+     "requires": [
+      "s3"
+     ]
+    },
+    {
+     "id": "s5",
+     "text": "Remove lint, coins, hair ties and buttons. Rinse the filter under a tap.",
+     "requires": [
+      "s4"
+     ]
+    },
+    {
+     "id": "s6",
+     "text": "Screw the filter back in firmly clockwise and close the flap. Run a short rinse and check for leaks.",
+     "requires": [
+      "s5"
+     ],
+     "verify": "photo",
+     "expect": "No water dripping from the filter flap"
+    }
+   ]
+  },
+  {
+   "id": "p_hose",
+   "faultId": "drain_hose",
+   "title": "Straighten the drain hose",
+   "hazardClass": "WATER_LOW_RISK",
+   "difficulty": 1,
+   "minutes": 10,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Unplug the machine and pull it out gently.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Straighten any kinks in the grey drain hose.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Check the end of the hose is not pushed too far into the standpipe (about 15 cm is enough).",
+     "requires": [
+      "s2"
+     ]
+    },
+    {
+     "id": "s4",
+     "text": "Run a short drain cycle.",
+     "requires": [
+      "s3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_tap",
+   "faultId": "water_supply",
+   "title": "Restore the water supply",
+   "hazardClass": "WATER_LOW_RISK",
+   "difficulty": 1,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Open the water tap behind the machine fully.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Check the inlet hose is not kinked.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Run a short cycle and check water comes in.",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_door",
+   "faultId": "door_latch",
+   "title": "Close the door properly",
+   "hazardClass": "MECHANICAL",
+   "difficulty": 1,
+   "minutes": 2,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Check no clothing is caught in the door seal.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Close the door firmly until it clicks.",
+     "requires": [
+      "s1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_balance",
+   "faultId": "unbalanced",
+   "title": "Rebalance the load",
+   "hazardClass": "MECHANICAL",
+   "difficulty": 1,
+   "minutes": 5,
+   "tools": [],
+   "steps": [
+    {
+     "id": "s1",
+     "text": "Pause the cycle and wait for the door to unlock.",
+     "requires": []
+    },
+    {
+     "id": "s2",
+     "text": "Spread the clothes evenly; split one heavy item (like a duvet) with a few smaller items.",
+     "requires": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "text": "Restart the spin.",
+     "requires": [
+      "s2"
+     ]
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "Drain pump filter (brand-specific)",
+   "priceRangeUsd": [
+    10,
+    30
+   ]
+  }
+ ],
+ "replacementPriceUsd": [
+  350,
+  900
+ ]
+}
