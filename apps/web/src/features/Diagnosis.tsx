@@ -1,3 +1,4 @@
+import { safetyInput } from "./safetyInput";
 import { useMemo, useState } from "react";
 import {
   evaluate,
@@ -38,12 +39,7 @@ export function Diagnosis({ values, result, pack, onLogged }: {
   const safety: SafetyDecision = useMemo(() => {
     let extra: string[] = [];
     try { extra = JSON.parse(rcValue("hazard_locked_classes")); } catch { /* keep code minimum */ }
-    return evaluate({
-      intent: { category: values.device, goal: values.goal, action: values.goal },
-      texts: [values.symptom, values.goal, card?.symptomSummary ?? "", card?.component ?? ""],
-      modelProposal: card?.hazardProposal,
-      extraLocked: extra,
-    });
+    return evaluate(safetyInput(values, card, extra));
   }, [values, card]);
 
   const model = useMemo(() => (pack ? withModelPrior(pack.faultModel, card) : null), [pack, card]);

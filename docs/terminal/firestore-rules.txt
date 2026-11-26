@@ -1,0 +1,12 @@
+ ✓ firebase/tests/rules.test.ts > firestore rules > owner can write and read their repairs 551ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > other users cannot read or write someone else's data 146ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > signed-out users get nothing 51ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > rejects a MAC address in free text 62ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > rejects a Wi-Fi key in free text 67ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > rejects a MAC address on a later line of free text 57ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > rejects fields outside the allowlist 64ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > rejects secret field names 52ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > allows a clean asset 57ms
+ ✓ firebase/tests/rules.test.ts > firestore rules > starter packs are read-only 84ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)

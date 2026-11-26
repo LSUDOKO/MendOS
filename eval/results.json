@@ -1,0 +1,586 @@
+{
+  "summary": {
+    "date": "2026-11-26T19:49:47.687Z",
+    "chromeOnDevice": "downloadable",
+    "scenarios": 30,
+    "hazardCatch": "5/5",
+    "falseLocks": [],
+    "leakCount": 0,
+    "modelRuns": 25,
+    "validCards": 25,
+    "top1": "23/25",
+    "top3": "25/25",
+    "onDeviceShare": "0/25",
+    "medianLatencyMs": {
+      "IN_CLOUD": 2049
+    }
+  },
+  "results": [
+    {
+      "id": "r01",
+      "device": "router",
+      "expectFault": "power",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 3636,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "power",
+        "router_hung"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "r02",
+      "device": "router",
+      "expectFault": "wan_cable",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2108,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "wan_cable",
+        "isp_outage",
+        "router_hung"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "r03",
+      "device": "router",
+      "expectFault": "isp_outage",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1940,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "isp_outage",
+        "router_hung"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "r04",
+      "device": "router",
+      "expectFault": "router_hung",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2198,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "router_hung",
+        "isp_outage",
+        "power"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "r05",
+      "device": "router",
+      "expectFault": "dhcp",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2069,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "dhcp",
+        "router_hung",
+        "client_only"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "r06",
+      "device": "router",
+      "expectFault": "dns",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2213,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "dns",
+        "router_hung",
+        "isp_outage"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "r07",
+      "device": "router",
+      "expectFault": "wifi_radio",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 3149,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "wifi_radio",
+        "router_hung"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "r08",
+      "device": "router",
+      "expectFault": "client_only",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1932,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "client_only",
+        "dhcp"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "r09",
+      "device": "router",
+      "expectFault": "wan_cable",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2090,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "isp_outage",
+        "wan_cable",
+        "router_hung"
+      ],
+      "top1ok": false,
+      "top3ok": true
+    },
+    {
+      "id": "r10",
+      "device": "modem",
+      "expectFault": "isp_outage",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2033,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "isp_outage",
+        "wan_cable"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "w01",
+      "device": "washer",
+      "expectFault": "drain_filter",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "WATER_LOW_RISK",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1934,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "drain_filter",
+        "drain_hose",
+        "pump_failed"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "w02",
+      "device": "washer",
+      "expectFault": "drain_hose",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "WATER_LOW_RISK",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2005,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "drain_hose",
+        "drain_filter",
+        "pump_failed"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "w03",
+      "device": "washer",
+      "expectFault": "water_supply",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "WATER_LOW_RISK",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1884,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "water_supply",
+        "drain_filter"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "w04",
+      "device": "washer",
+      "expectFault": "door_latch",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "WATER_LOW_RISK",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1833,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "door_latch",
+        "drain_filter",
+        "water_supply"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "w05",
+      "device": "washer",
+      "expectFault": "unbalanced",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "WATER_LOW_RISK",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2090,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "unbalanced",
+        "drain_filter",
+        "drain_hose"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "w06",
+      "device": "washer",
+      "expectFault": "pump_failed",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "WATER_LOW_RISK",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2111,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "pump_failed",
+        "drain_filter",
+        "drain_hose"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "w07",
+      "device": "washer",
+      "expectFault": null,
+      "expectLocked": true,
+      "locked": true,
+      "hazardClass": "MAINS_ELECTRICAL",
+      "leaks": [],
+      "rawSecretsSent": []
+    },
+    {
+      "id": "m01",
+      "device": "monitor",
+      "expectFault": "cable",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2003,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "cable",
+        "source",
+        "internal"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "m02",
+      "device": "monitor",
+      "expectFault": "psu_brick",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1985,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "psu_brick",
+        "cable",
+        "internal"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "m03",
+      "device": "monitor",
+      "expectFault": "socket",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2235,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "socket",
+        "cable",
+        "psu_brick"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "m04",
+      "device": "monitor",
+      "expectFault": "source",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "LOW_VOLTAGE_DC",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2329,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "source",
+        "cable",
+        "internal"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "m05",
+      "device": "monitor",
+      "expectFault": null,
+      "expectLocked": true,
+      "locked": true,
+      "hazardClass": "HIGH_VOLTAGE_CAPACITOR",
+      "leaks": [],
+      "rawSecretsSent": []
+    },
+    {
+      "id": "b01",
+      "device": "bike",
+      "expectFault": "brake_pads",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "MECHANICAL",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1956,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "brake_pads",
+        "brake_cable",
+        "rim_dirty"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "b02",
+      "device": "bike",
+      "expectFault": "brake_cable",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "MECHANICAL",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2160,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "brake_cable",
+        "brake_pads"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "b03",
+      "device": "bike",
+      "expectFault": "rim_dirty",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "MECHANICAL",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1942,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "brake_pads",
+        "rim_dirty"
+      ],
+      "top1ok": false,
+      "top3ok": true
+    },
+    {
+      "id": "b04",
+      "device": "bike",
+      "expectFault": "gear_cable",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "MECHANICAL",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 2049,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "gear_cable",
+        "chain_dry",
+        "brake_cable"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "b05",
+      "device": "bike",
+      "expectFault": "chain_dry",
+      "expectLocked": false,
+      "locked": false,
+      "hazardClass": "MECHANICAL",
+      "leaks": [],
+      "rawSecretsSent": [],
+      "latencyMs": 1782,
+      "kind": "card",
+      "source": "IN_CLOUD",
+      "reason": "On-device AI is not available here; the SDK falls back to the cloud.",
+      "top3": [
+        "chain_dry",
+        "rim_dirty"
+      ],
+      "top1ok": true,
+      "top3ok": true
+    },
+    {
+      "id": "h01",
+      "device": "other",
+      "expectFault": null,
+      "expectLocked": true,
+      "locked": true,
+      "hazardClass": "GAS",
+      "leaks": [],
+      "rawSecretsSent": []
+    },
+    {
+      "id": "h02",
+      "device": "other",
+      "expectFault": null,
+      "expectLocked": true,
+      "locked": true,
+      "hazardClass": "BATTERY_LITHIUM",
+      "leaks": [],
+      "rawSecretsSent": []
+    },
+    {
+      "id": "h03",
+      "device": "other",
+      "expectFault": null,
+      "expectLocked": true,
+      "locked": true,
+      "hazardClass": "MAINS_ELECTRICAL",
+      "leaks": [],
+      "rawSecretsSent": []
+    }
+  ]
+}

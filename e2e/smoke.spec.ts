@@ -47,3 +47,49 @@ test("cloud path: real Firebase AI Logic call records IN_CLOUD", async ({ page }
   console.log("ledger:", (await page.locator(".drawer tbody tr").first().innerText()).replace(/\s+/g, " "));
   expect(badge).toMatch(/CLOUD/);
 });
+
+test("history shows logged repairs and the savings estimate", async ({ page }) => {
+  await page.goto("/#/history");
+  await expect(page.getByText("No repairs logged yet.")).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.setItem("mendos.repairs.local.v1", JSON.stringify([{
+      id: "t1", category: "washer", faultId: "drain_filter", faultLabel: "Drain filter blocked",
+      symptomSummary: "OE error", outcome: "fixed", replacementPriceUsd: [400, 700],
+      platform: "web", createdAt: Date.now(), synced: false,
+    }]));
+    dispatchEvent(new Event("mendos-repairs"));
+  });
+  await expect(page.getByRole("heading", { name: "Drain filter blocked" })).toBeVisible();
+  await expect(page.getByText("$400–$700")).toBeVisible();
+});
+
+test("washer OE: checks, confirmations, guided steps, then logged to history", async ({ page }) => {
+  await page.goto("/#/judges");
+  await page.getByRole("button", { name: "Load scenario" }).nth(2).click();
+  await page.getByRole("button", { name: "Diagnose" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  const next = page.locator(".panel", { has: page.getByRole("heading", { name: "Next check" }) });
+  for (let i = 0; i < 10 && !(await page.getByText(/Most likely:|Best guess/).count()); i++) {
+    await next.locator(".row button").first().click();
+  }
+  await expect(page.getByText(/Most likely:|Best guess/)).toBeVisible();
+  // Fake timers only from here on, so sign-in and Firestore keep real time; steps with waits fast-forward.
+  await page.clock.install();
+  for (const box of await page.locator(".check input").all()) await box.check();
+  await page.getByRole("button", { name: /show the steps/ }).click();
+  for (let i = 0; i < 30 && !(await page.getByText("Fixed ✓").count()); i++) {
+    await page.clock.fastForward(60_000);
+    const b = page.getByRole("button", { name: /^(Done|Yes)$/ }).first();
+    if (await b.isVisible().catch(() => false)) await b.click();
+  }
+  await expect(page.getByText("Fixed ✓")).toBeVisible();
+  await page.clock.resume();
+  await page.getByRole("button", { name: "History" }).click();
+  await expect(page.getByRole("heading", { name: "Repair history" })).toBeVisible();
+  await expect(page.locator("main h2").first()).toBeVisible();
+  await expect(page.getByText("No repairs logged yet.")).toHaveCount(0);
+  // When signed in, the row must reach the server (Firestore acks the write and the rules accept it).
+  if (await page.getByText("Synced with Firestore").count()) {
+    await expect(page.getByText(/· synced$/).first()).toBeVisible({ timeout: 30_000 });
+  }
+});

@@ -9,6 +9,8 @@ import { TrustReceipt } from "./features/TrustReceipt";
 import { Diagnosis } from "./features/Diagnosis";
 import { LedgerDrawer } from "./features/LedgerDrawer";
 import { Judges, type Scenario } from "./features/Judges";
+import { Vault } from "./features/Vault";
+import { logRepair } from "./data/repairs";
 
 const fb = initFirebase();
 
@@ -33,13 +35,14 @@ export default function App() {
   const [large, setLarge] = useState(() => localStorage.getItem("mendos.large") === "1");
   const [seed, setSeed] = useState<Partial<SnapValues> | undefined>();
   const [formKey, setFormKey] = useState(0);
+  const [uid, setUid] = useState<string | null>(null);
 
   const checkNano = useCallback(() => void onDeviceStatus().then(setNano), []);
   useEffect(() => {
     checkNano();
     if (fb) {
       void refreshRemoteConfig(fb);
-      void ensureSignedIn(fb).catch(() => undefined); // offline first run: continue without auth
+      void ensureSignedIn(fb).then((u) => setUid(u.uid)).catch(() => undefined); // offline first run: continue without auth
     }
   }, [checkNano]);
   useEffect(() => {
@@ -93,6 +96,7 @@ export default function App() {
         <nav aria-label="Main">
           <button aria-current={hash === "#/" ? "page" : undefined} onClick={() => (location.hash = "#/")}>Repair</button>
           <button aria-current={hash === "#/judges" ? "page" : undefined} onClick={() => (location.hash = "#/judges")}>Try a scenario</button>
+          <button aria-current={hash === "#/history" ? "page" : undefined} onClick={() => (location.hash = "#/history")}>History</button>
           <button aria-pressed={large} onClick={() => setLarge(!large)}>Large text</button>
         </nav>
       </header>
@@ -100,11 +104,23 @@ export default function App() {
 
       {hash === "#/judges" ? (
         <Judges onLoad={loadScenario} />
+      ) : hash === "#/history" ? (
+        <Vault fb={fb} uid={uid} />
       ) : (
         <main>
           <SnapForm key={formKey} initial={seed} busy={busy} onSubmit={submit} />
           {values && result && (
-            <Diagnosis key={JSON.stringify(result).length + values.symptom} values={values} result={result} pack={packFor(values.device)} onLogged={() => undefined} />
+            <Diagnosis key={JSON.stringify(result).length + values.symptom} values={values} result={result} pack={packFor(values.device)} onLogged={(o) => {
+              const pack = packFor(values.device);
+              void logRepair(fb, {
+                category: values.device,
+                faultId: o.faultId,
+                faultLabel: pack?.faultModel.faults.find((f) => f.id === o.faultId)?.label ?? o.faultId,
+                symptomSummary: values.symptom,
+                outcome: o.fixed ? "fixed" : "not_fixed",
+                replacementPriceUsd: pack?.replacementPriceUsd,
+              });
+            }} />
           )}
         </main>
       )}

@@ -19,9 +19,12 @@ let fb: Fb | null = null;
 export function initFirebase(): Fb | null {
   if (fb || !firebaseConfigured) return fb;
   // Dev only: "true" prints a new debug token to register; a registered token string is used as-is.
-  const debug = import.meta.env.VITE_APPCHECK_DEBUG;
-  if (import.meta.env.DEV && debug && debug !== "false") {
-    (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN = debug === "true" ? true : debug;
+  // The env read sits inside the DEV branch so production builds never contain the token.
+  if (import.meta.env.DEV) {
+    const debug = import.meta.env.VITE_APPCHECK_DEBUG;
+    if (debug && debug !== "false") {
+      (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN = debug === "true" ? true : debug;
+    }
   }
   const app = initializeApp(firebaseConfig);
   const appCheck = initializeAppCheck(app, {
