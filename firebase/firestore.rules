@@ -8,13 +8,11 @@ service cloud.firestore {
 
     // Free text lives only in these fields; reject anything that looks like a secret.
     function noSecrets(s) {
-      return !(s.matches('.*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}.*')
-        || s.lower().matches('.*(wi-?fi ?key|password|passphrase|psk|wpa2? ?key)[:= ].*'));
+      // (?s): RE2 '.' does not cross newlines otherwise, so a multi-line value could slip through.
+      return !(s.matches('(?s).*([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}.*')
+        || s.lower().matches('(?s).*(wi-?fi ?key|password|passphrase|psk|wpa2? ?key)[:= ].*'));
     }
     function cleanText(d, f) { return !(f in d) || (d[f] is string && d[f].size() <= 500 && noSecrets(d[f])); }
-    function noSecretKeys(d) {
-      return !d.keys().hasAny(['wifiPassword', 'psk', 'password', 'serial', 'serialNumber', 'mac', 'imei']);
-    }
 
     match /packs/{packId} {
       allow read: if signedIn();
@@ -27,7 +25,7 @@ service cloud.firestore {
       match /assets/{assetId} {
         allow read, delete: if owner(uid);
         allow create, update: if owner(uid)
-          && noSecretKeys(request.resource.data)
+          && request.resource.data.keys().hasOnly(['category', 'brand', 'model', 'notes', 'createdAt'])
           && request.resource.data.category is string
           && cleanText(request.resource.data, 'brand')
           && cleanText(request.resource.data, 'model')
@@ -37,8 +35,11 @@ service cloud.firestore {
       match /repairs/{repairId} {
         allow read, delete: if owner(uid);
         allow create, update: if owner(uid)
-          && noSecretKeys(request.resource.data)
+          && request.resource.data.keys().hasOnly(['category', 'faultId', 'faultLabel', 'symptomSummary', 'outcome',
+               'replacementPriceUsd', 'platform', 'createdAt', 'notes'])
           && request.resource.data.platform in ['web', 'android']
+          && request.resource.data.outcome in ['fixed', 'not_fixed', 'pro']
+          && cleanText(request.resource.data, 'faultLabel')
           && cleanText(request.resource.data, 'symptomSummary')
           && cleanText(request.resource.data, 'notes');
       }

@@ -41,6 +41,14 @@ describe("firestore rules", () => {
     await assertFails(setDoc(doc(alice(), "users/alice/repairs/r3"), { ...repair, symptomSummary: "wifi key: hunter22" }));
   });
 
+  it("rejects a MAC address on a later line of free text", async () => {
+    await assertFails(setDoc(doc(alice(), "users/alice/repairs/r4"), { ...repair, notes: "router label\nMAC 00:1A:2B:3C:4D:5E" }));
+  });
+
+  it("rejects fields outside the allowlist", async () => {
+    await assertFails(setDoc(doc(alice(), "users/alice/repairs/r5"), { ...repair, extra: "anything" }));
+  });
+
   it("rejects secret field names", async () => {
     await assertFails(setDoc(doc(alice(), "users/alice/assets/a1"), { category: "router", serial: "ABC123" }));
   });
