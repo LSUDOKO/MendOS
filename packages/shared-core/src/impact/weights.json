@@ -1,0 +1,12 @@
+{
+  "_note": "Typical product weights used for an ESTIMATE of e-waste avoided. Not measured; replace with sourced figures before quoting numbers publicly.",
+  "router": 0.4,
+  "modem": 0.4,
+  "washer": 70,
+  "dishwasher": 45,
+  "monitor": 5,
+  "pc": 8,
+  "bike": 12,
+  "charger": 0.15,
+  "other": 1
+}
