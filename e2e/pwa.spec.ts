@@ -17,3 +17,12 @@ test("installable manifest and a service worker that reloads the app offline", a
   await expect(page.getByRole("heading", { name: "Next check" })).toBeVisible();
   await expect(page.locator(".badge").first()).toHaveText(/OFFLINE PACK/);
 });
+
+test("production bundle carries no dev-only secrets", async ({ page }) => {
+  await page.goto("/");
+  const scripts = await page.locator("script[src]").evaluateAll((els) => els.map((e) => (e as HTMLScriptElement).src));
+  for (const src of scripts) {
+    const js = await (await page.request.get(src)).text();
+    expect(js).not.toContain("VITE_APPCHECK_DEBUG");
+  }
+});
