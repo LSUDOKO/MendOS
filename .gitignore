@@ -23,3 +23,6 @@ captures/
 .gemini/
 # GitHub App credentials
 gha-creds-*.json
+apps/android/app/google-services.json
+test-results/
+playwright-report/

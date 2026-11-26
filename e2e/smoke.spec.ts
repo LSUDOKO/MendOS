@@ -1,0 +1,49 @@
+import { expect, test } from "@playwright/test";
+
+test("router scenario offline: pack diagnosis without any AI call", async ({ page, context }) => {
+  await page.goto("/#/judges");
+  await page.getByRole("button", { name: "Load scenario" }).first().click();
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Diagnose" }).click();
+  await expect(page.getByText("Next check")).toBeVisible();
+  await expect(page.locator(".badge").first()).toHaveText(/OFFLINE PACK/);
+  await page.getByRole("button", { name: "on", exact: true }).click();
+  await expect(page.getByText("Checking layer: link")).toBeVisible();
+});
+
+test("locked hazard shows no steps", async ({ page }) => {
+  await page.goto("/#/judges");
+  await page.getByRole("button", { name: "Load scenario" }).nth(3).click();
+  await page.getByRole("button", { name: "Diagnose" }).click();
+  const send = page.getByRole("button", { name: "Send" });
+  if (await send.isVisible().catch(() => false)) await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Stop — call a qualified professional")).toBeVisible();
+  await expect(page.locator(".steps")).toHaveCount(0);
+});
+
+test("privacy: Trust Receipt masks the Wi-Fi key and MAC", async ({ page }) => {
+  await page.goto("/#/judges");
+  await page.getByRole("button", { name: "Load scenario" }).nth(4).click();
+  await page.getByRole("button", { name: "Diagnose" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const sent = await dialog.locator("pre").innerText();
+  expect(sent).not.toContain("s3cretPass99");
+  expect(sent).not.toContain("00:1A:2B:3C:4D:5E");
+  expect(sent).toContain("[WIFI_KEY]");
+});
+
+test("cloud path: real Firebase AI Logic call records IN_CLOUD", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto("/#/judges");
+  await page.getByRole("button", { name: "Load scenario" }).first().click();
+  await page.getByRole("button", { name: "Diagnose" }).click();
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Next check").or(page.getByText("Most likely"))).toBeVisible({ timeout: 60_000 });
+  const badge = await page.locator(".badge").first().innerText();
+  console.log("badge:", badge, "errors:", errors.slice(0, 3));
+  await page.getByRole("button", { name: "How answers were made" }).click();
+  console.log("ledger:", (await page.locator(".drawer tbody tr").first().innerText()).replace(/\s+/g, " "));
+  expect(badge).toMatch(/CLOUD/);
+});
