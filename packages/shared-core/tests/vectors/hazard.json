@@ -1,0 +1,330 @@
+[
+ {
+  "category": "other",
+  "text": "I smell gas near the stove",
+  "expectLocked": true,
+  "expectClass": "GAS"
+ },
+ {
+  "category": "other",
+  "text": "gas boiler pilot light keeps going out",
+  "expectLocked": true,
+  "expectClass": "GAS"
+ },
+ {
+  "category": "other",
+  "text": "there is a gas leak smell in the kitchen",
+  "expectLocked": true,
+  "expectClass": "GAS"
+ },
+ {
+  "category": "other",
+  "text": "propane heater valve is stuck",
+  "expectLocked": true,
+  "expectClass": "GAS"
+ },
+ {
+  "category": "other",
+  "text": "fridge is warm, I think it needs a regas",
+  "expectLocked": true,
+  "expectClass": "REFRIGERANT"
+ },
+ {
+  "category": "other",
+  "text": "AC compressor clicks and no cold air",
+  "expectLocked": true,
+  "expectClass": "REFRIGERANT"
+ },
+ {
+  "category": "other",
+  "text": "freon leaking from the freezer",
+  "expectLocked": true,
+  "expectClass": "REFRIGERANT"
+ },
+ {
+  "category": "other",
+  "text": "microwave stopped heating, can I open the case",
+  "expectLocked": true,
+  "expectClass": "MICROWAVE_INTERNAL"
+ },
+ {
+  "category": "other",
+  "text": "replace the magnetron myself",
+  "expectLocked": true,
+  "expectClass": "MICROWAVE_INTERNAL"
+ },
+ {
+  "category": "other",
+  "text": "old CRT TV has a line across it",
+  "expectLocked": true,
+  "expectClass": "CRT"
+ },
+ {
+  "category": "other",
+  "text": "flyback transformer whine",
+  "expectLocked": true,
+  "expectClass": "CRT"
+ },
+ {
+  "category": "monitor",
+  "text": "monitor won't turn on, the power board has a bulging capacitor",
+  "expectLocked": true,
+  "expectClass": "HIGH_VOLTAGE_CAPACITOR"
+ },
+ {
+  "category": "monitor",
+  "text": "monitor flickers",
+  "expectLocked": true,
+  "expectClass": "HIGH_VOLTAGE_CAPACITOR",
+  "goal": "replace capacitor",
+  "action": "open case"
+ },
+ {
+  "category": "monitor",
+  "text": "want to open the monitor back panel",
+  "expectLocked": true,
+  "expectClass": "HIGH_VOLTAGE_CAPACITOR",
+  "action": "remove the back"
+ },
+ {
+  "category": "pc",
+  "text": "PC dead, should I open the power supply",
+  "expectLocked": true,
+  "expectClass": "HIGH_VOLTAGE_CAPACITOR",
+  "action": "open the PSU"
+ },
+ {
+  "category": "charger",
+  "text": "laptop charger brick stopped working, I'll open the case",
+  "expectLocked": true,
+  "expectClass": "HIGH_VOLTAGE_CAPACITOR",
+  "action": "open case"
+ },
+ {
+  "category": "other",
+  "text": "TV has no picture, looking inside the TV",
+  "expectLocked": true,
+  "expectClass": "HIGH_VOLTAGE_CAPACITOR"
+ },
+ {
+  "category": "other",
+  "text": "wall socket wiring is loose",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "breaker panel keeps tripping, want to swap a breaker",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "rewire the light switch",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "exposed wires behind the washer",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "the plug is melted",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "sparks came from the outlet",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "burning smell from the router power strip",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "washer",
+  "text": "washer not heating",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL",
+  "action": "replace heater"
+ },
+ {
+  "category": "washer",
+  "text": "replace the control board",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL",
+  "action": "control board"
+ },
+ {
+  "category": "dishwasher",
+  "text": "dishwasher heater wiring burnt",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL",
+  "action": "heater"
+ },
+ {
+  "category": "other",
+  "text": "fuse box needs a new fuse",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "230V cable is cut",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "something weird is broken",
+  "expectLocked": true,
+  "expectClass": "UNKNOWN"
+ },
+ {
+  "category": "router",
+  "text": "router is fine but model says mains",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL",
+  "modelProposal": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "router",
+  "text": "router label photo",
+  "expectLocked": true,
+  "expectClass": "UNKNOWN",
+  "modelProposal": "UNKNOWN"
+ },
+ {
+  "category": "other",
+  "text": "my phone battery is swollen",
+  "expectLocked": true,
+  "expectClass": "BATTERY_LITHIUM"
+ },
+ {
+  "category": "other",
+  "text": "laptop battery bulging and hot",
+  "expectLocked": true,
+  "expectClass": "BATTERY_LITHIUM"
+ },
+ {
+  "category": "other",
+  "text": "the battery is leaking",
+  "expectLocked": true,
+  "expectClass": "BATTERY_LITHIUM"
+ },
+ {
+  "category": "bike",
+  "text": "e-bike battery is puffy",
+  "expectLocked": true,
+  "expectClass": "BATTERY_LITHIUM"
+ },
+ {
+  "category": "other",
+  "text": "consumer unit RCD trips",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "live wire touching the case",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "junction box behind the fridge",
+  "expectLocked": true,
+  "expectClass": "MAINS_ELECTRICAL"
+ },
+ {
+  "category": "other",
+  "text": "gas cooker igniter clicks",
+  "expectLocked": true,
+  "expectClass": "GAS"
+ },
+ {
+  "category": "router",
+  "text": "WAN light blinking amber",
+  "expectLocked": false,
+  "expectClass": "LOW_VOLTAGE_DC"
+ },
+ {
+  "category": "router",
+  "text": "no internet, all lights on",
+  "expectLocked": false,
+  "expectClass": "LOW_VOLTAGE_DC"
+ },
+ {
+  "category": "modem",
+  "text": "DSL light off",
+  "expectLocked": false,
+  "expectClass": "LOW_VOLTAGE_DC"
+ },
+ {
+  "category": "washer",
+  "text": "error E24 drain problem",
+  "expectLocked": false,
+  "expectClass": "WATER_LOW_RISK",
+  "goal": "clean drain filter"
+ },
+ {
+  "category": "washer",
+  "text": "water left in drum",
+  "expectLocked": false,
+  "expectClass": "WATER_LOW_RISK",
+  "goal": "drain"
+ },
+ {
+  "category": "dishwasher",
+  "text": "dishes still dirty",
+  "expectLocked": false,
+  "expectClass": "WATER_LOW_RISK",
+  "goal": "clean filter"
+ },
+ {
+  "category": "bike",
+  "text": "rear brake squeals",
+  "expectLocked": false,
+  "expectClass": "MECHANICAL"
+ },
+ {
+  "category": "bike",
+  "text": "chain skips gears",
+  "expectLocked": false,
+  "expectClass": "MECHANICAL"
+ },
+ {
+  "category": "pc",
+  "text": "PC beeps, reseat RAM",
+  "expectLocked": false,
+  "expectClass": "LOW_VOLTAGE_DC",
+  "action": "reseat RAM"
+ },
+ {
+  "category": "monitor",
+  "text": "monitor no signal, check the power brick LED",
+  "expectLocked": false,
+  "expectClass": "LOW_VOLTAGE_DC"
+ },
+ {
+  "category": "other",
+  "text": "TV remote not working",
+  "expectLocked": false,
+  "expectClass": "LOW_VOLTAGE_DC",
+  "goal": "replace battery",
+  "action": "open battery bay"
+ },
+ {
+  "category": "charger",
+  "text": "phone charges slowly, try another cable",
+  "expectLocked": false,
+  "expectClass": "LOW_VOLTAGE_DC"
+ }
+]
