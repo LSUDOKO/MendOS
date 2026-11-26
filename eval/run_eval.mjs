@@ -40,9 +40,9 @@ const results = await page.evaluate(async ([list, coreUrl, gapMs]) => {
     if (!safety.locked && s.expectFault) {
       const t0 = performance.now();
       const d = await run.diagnose(fb, input);
+      r.latencyMs = Math.round(performance.now() - t0);
       // Free-tier Gemini quota is per minute; pace the calls (not counted in latency).
       await new Promise((ok) => setTimeout(ok, gapMs));
-      r.latencyMs = Math.round(performance.now() - t0);
       r.kind = d.kind;
       r.source = d.kind === "card" ? d.source : (d.route.pipeline === "offline_pack" ? "OFFLINE_PACK" : "DETERMINISTIC");
       r.reason = d.kind === "card" ? d.route.reason : d.why || d.route.reason;
