@@ -17,7 +17,7 @@ const LABEL: Record<DeviceType, string> = {
   monitor: "Monitor", pc: "Computer", bike: "Bicycle", charger: "Charger / adapter", other: "Something else",
 };
 
-async function readPhoto(file: File): Promise<SnapValues["photo"]> {
+export async function readPhoto(file: File): Promise<SnapValues["photo"]> {
   if (file.type !== "image/jpeg" && file.type !== "image/png") throw new Error("Use a JPEG or PNG photo.");
   const buf = await file.arrayBuffer();
   let bin = "";

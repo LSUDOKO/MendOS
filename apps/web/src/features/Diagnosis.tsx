@@ -67,6 +67,9 @@ export function Diagnosis({ fb = null, nano = "unavailable", values, result, pac
         {result.kind === "card" && result.uncertainty && (
           <p className="small">On-device samples agreed {Math.round((1 - result.uncertainty.score) * 100)}% (uncertainty {result.uncertainty.score}).</p>
         )}
+        {pack && pack.reviewStatus !== "hand_checked" && (
+          <p className="notice small">Using your compiled pack "{pack.title}". {pack.disclaimer} {pack.sources.length ? `${pack.sources.length} sources.` : "No sources."}</p>
+        )}
         {code && <p className="notice">Error <b>{code.code}</b>: {code.meaning}</p>}
         {card && (
           <>
@@ -193,7 +196,7 @@ function Committed({ fb, nano, pack, faultId, sure, confirmations, symptomSummar
         />
       ) : proc ? (
         <>
-          <Steps proc={proc} confirmations={confirmations} fb={fb} symptomSummary={symptomSummary} onDone={onStepsDone} />
+          <Steps proc={proc} confirmations={confirmations} fb={fb} symptomSummary={symptomSummary} category={pack.device.category} onDone={onStepsDone} />
           <Finder fb={fb} kind="parts" defaultQuery={`${pack.device.category} ${fault.label} replacement part or repair cafe`} />
         </>
       ) : (

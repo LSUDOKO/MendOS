@@ -1,9 +1,12 @@
 import { useState } from "react";
 import type { Fb } from "../firebase/init";
 import { rcValue } from "../firebase/init";
-import { findLocalHelp, type FinderResult } from "../ai/cloudPipelines";
+import { finderPayload, findLocalHelp, friendlyError, type FinderResult } from "../ai/cloudPipelines";
+import { useReceipt } from "../ui/useReceipt";
+import { mapsSearchUrl } from "../data/osm";
+import { Badge } from "../ui/Badge";
 
-/** F15: Local parts, repair café, licensed pro, and e-waste drop-off finder via Google Maps grounding. */
+/** F15: parts / repair café / technician / e-waste finder: Maps grounding, else OpenStreetMap data. */
 export function Finder({ fb, kind, defaultQuery }: {
   fb: Fb | null;
   kind: "parts" | "repair_cafe" | "pro" | "ewaste";
@@ -14,6 +17,7 @@ export function Finder({ fb, kind, defaultQuery }: {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [res, setRes] = useState<FinderResult | null>(null);
+  const [receipt, ask] = useReceipt();
 
   if (!rcValue("feature_maps_finder")) return null;
 
@@ -36,12 +40,16 @@ export function Finder({ fb, kind, defaultQuery }: {
     if (!fb) return setErr("Firebase is not configured.");
     if (!navigator.onLine) return setErr("You are offline. Reconnect to search nearby places.");
     if (!city.trim() && !coords) return setErr("Enter your city/area or share approximate location first.");
+    const opts = { kind, queryText: defaultQuery, locationText: city.trim(), coords };
+    const { payload, findings } = finderPayload(opts);
+    if (!(await ask({ payload, findings, destination: "Google Maps grounding via Firebase AI Logic; if that fails, OpenStreetMap (Nominatim + Overpass)" }))) return;
     setBusy(true);
     setErr("");
+    setRes(null);
     try {
-      setRes(await findLocalHelp(fb, { kind, queryText: defaultQuery, locationText: city.trim(), coords }));
+      setRes(await findLocalHelp(fb, opts));
     } catch (e) {
-      setErr((e as Error).message || "Maps search failed.");
+      setErr((e as Error).message.length < 200 ? (e as Error).message : friendlyError(e));
     } finally {
       setBusy(false);
     }
@@ -50,7 +58,7 @@ export function Finder({ fb, kind, defaultQuery }: {
   return (
     <div className="panel" style={{ marginTop: 12 }}>
       <h3>{titles[kind]}</h3>
-      <p className="small muted">Uses Google Maps grounding in the cloud. Only your search query and the location you provide are sent.</p>
+      <p className="small muted">Uses Google Maps grounding in the cloud, or OpenStreetMap if that is unavailable. Only the search query and the location you give are sent, and you see them first.</p>
       <div className="row" style={{ marginTop: 8 }}>
         <input
           type="text"
@@ -65,24 +73,39 @@ export function Finder({ fb, kind, defaultQuery }: {
           {busy ? "Searching…" : "Find nearby"}
         </button>
       </div>
-      {err && <p role="alert" className="small" style={{ color: "var(--danger)", marginTop: 8 }}>{err}</p>}
+      {err && (
+        <p role="alert" className="small" style={{ color: "var(--danger)", marginTop: 8 }}>
+          {err}{" "}
+          {(city.trim() || coords) && (
+            <a href={mapsSearchUrl(kind, city.trim() || `${coords!.latitude},${coords!.longitude}`)} target="_blank" rel="noreferrer">
+              Open a map search instead (no AI)
+            </a>
+          )}
+        </p>
+      )}
       {res && (
         <div style={{ marginTop: 12 }}>
-          <p style={{ whiteSpace: "pre-wrap" }}>{res.text}</p>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <span className="small muted">{res.provider === "google_maps_grounding" ? "Google Maps grounding" : "OpenStreetMap data (no AI)"}</span>
+            <Badge source={res.source} />
+          </div>
+          {res.note && <p className="small muted">{res.note}</p>}
+          {res.text && <p style={{ whiteSpace: "pre-wrap" }}>{res.text}</p>}
           {res.places.length > 0 && (
-            <div style={{ marginTop: 8 }}>
-              <p className="small muted">Google Maps sources:</p>
-              <ul style={{ margin: "4px 0 0 18px", padding: 0 }}>
-                {res.places.map((p) => (
-                  <li key={p.uri}>
-                    <a href={p.uri} target="_blank" rel="noreferrer">{p.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul style={{ margin: "4px 0 0 18px", padding: 0 }}>
+              {res.places.map((p) => (
+                <li key={p.uri}>
+                  <a href={p.uri} target="_blank" rel="noreferrer">{p.title}</a>
+                  {p.address && <span className="small muted"> · {p.address}</span>}
+                  {p.distanceKm !== undefined && <span className="small muted"> · {p.distanceKm} km</span>}
+                </li>
+              ))}
+            </ul>
           )}
+          {res.provider === "openstreetmap" && <p className="small muted">© OpenStreetMap contributors (ODbL).</p>}
         </div>
       )}
+      {receipt}
     </div>
   );
 }

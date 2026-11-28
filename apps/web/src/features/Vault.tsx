@@ -3,7 +3,8 @@ import { DEVICE_TYPES, impactTotals, type DeviceType } from "@mendos/shared-core
 import type { Fb } from "../firebase/init";
 import { watchRepairs, type RepairLog } from "../data/repairs";
 import { addAsset, loadCustomPacks, removeAsset, saveCustomPack, watchAssets, type HomeAsset } from "../data/assets";
-import { compileRepairPack, extractManualTroubleshooting, type GroundedPlace, type ManualExtractResult } from "../ai/cloudPipelines";
+import { compileRepairPack, extractManualTroubleshooting, friendlyError, manualPayload, packPayload, type GroundedPlace, type ManualExtractResult } from "../ai/cloudPipelines";
+import { useReceipt } from "../ui/useReceipt";
 import { ListenMode } from "./ListenMode";
 
 /** F10 + F11 + F7 (pack compiler) + F13 (manual deep dive) + R7 (Listen Mode). */
@@ -17,6 +18,7 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
   const [compileMsg, setCompileMsg] = useState("");
   const [compileSources, setCompileSources] = useState<GroundedPlace[]>([]);
   const [customPackCount, setCustomPackCount] = useState(() => loadCustomPacks().length);
+  const [receipt, ask] = useReceipt();
 
   // F13 manual extract state
   const [manualDevice, setManualDevice] = useState("Front-load washer");
@@ -40,6 +42,8 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
   const onCompilePack = async (a: HomeAsset) => {
     if (!fb) return setCompileMsg("Firebase is not configured.");
     if (!navigator.onLine) return setCompileMsg("Reconnect to the internet to compile an offline pack.");
+    const { value, findings } = packPayload(a);
+    if (!(await ask({ payload: value, findings, destination: "Gemini (cloud) with Google Search grounding, via Firebase AI Logic" }))) return;
     setCompileBusy(true);
     setCompileMsg("");
     setCompileSources([]);
@@ -52,7 +56,7 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
       setCompileMsg(r.summary);
       setCompileSources(r.sources);
     } catch (err) {
-      setCompileMsg((err as Error).message || "Pack compile failed.");
+      setCompileMsg(`Pack compile failed: ${friendlyError(err)}`);
     } finally {
       setCompileBusy(false);
     }
@@ -61,24 +65,26 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
   const onAnalyzeManual = async (pdfFile?: File) => {
     if (!fb) return setManualErr("Firebase is not configured.");
     if (!navigator.onLine) return setManualErr("Reconnect to analyze a manual in the cloud.");
+    if (pdfFile && pdfFile.size > 15_000_000) return setManualErr("That PDF is over 15 MB; paste the troubleshooting section instead.");
+    let pdfBase64: string | undefined;
+    if (pdfFile) {
+      const buf = await pdfFile.arrayBuffer();
+      let bin = "";
+      new Uint8Array(buf).forEach((b) => (bin += String.fromCharCode(b)));
+      pdfBase64 = btoa(bin);
+    }
+    const opts = { deviceLabel: manualDevice, faultSummary: "general troubleshooting", pdfBase64, pdfBytes: pdfFile?.size, manualText: manualText.trim() || undefined };
+    const { payload, findings } = manualPayload(opts);
+    if (!(await ask({ payload, findings, destination: "Gemini (cloud) via Firebase AI Logic" }))) return;
     setManualBusy(true);
     setManualErr("");
+    setManualRes(null);
     try {
-      let pdfBase64: string | undefined;
-      if (pdfFile) {
-        const buf = await pdfFile.arrayBuffer();
-        let bin = "";
-        new Uint8Array(buf).forEach((b) => (bin += String.fromCharCode(b)));
-        pdfBase64 = btoa(bin);
-      }
-      setManualRes(await extractManualTroubleshooting(fb, {
-        deviceLabel: manualDevice,
-        faultSummary: "general troubleshooting",
-        pdfBase64,
-        manualText: manualText.trim() || undefined,
-      }));
+      const r = await extractManualTroubleshooting(fb, opts);
+      if (r) setManualRes(r);
+      else setManualErr("The model's answer did not match the table format twice. Nothing was extracted; try pasting just the error-code section.");
     } catch (err) {
-      setManualErr((err as Error).message || "Manual extraction failed.");
+      setManualErr(`Manual extraction failed: ${friendlyError(err)}`);
     } finally {
       setManualBusy(false);
     }
@@ -120,7 +126,7 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
 
       <div className="panel">
         <h2>Home Asset Vault &amp; Offline Pack Compiler</h2>
-        <p className="small muted">Register devices at home, then compile a Search-grounded offline repair pack while online.</p>
+        <p className="small muted">Register devices at home, then compile an offline repair pack for that model while online. It uses Google Search sources when available, is safety-gated, and is marked as not checked by a person.</p>
         <form onSubmit={(e) => void onAddAsset(e)} className="row" style={{ marginTop: 8 }}>
           <select value={cat} onChange={(e) => setCat(e.target.value as DeviceType)} aria-label="Asset category">
             {DEVICE_TYPES.map((d) => <option key={d} value={d}>{d}</option>)}
@@ -154,7 +160,7 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
 
       <div className="panel">
         <h2>Service-manual deep dive (PDF / text)</h2>
-        <p className="small muted">Upload a manual PDF or paste troubleshooting text. Photos and personal details are never sent.</p>
+        <p className="small muted">Upload a manual PDF or paste troubleshooting text. Pasted text is scrubbed of keys, MACs and serials; a PDF is sent as-is. You see exactly what is sent first.</p>
         <div className="grid2" style={{ marginTop: 8 }}>
           <div>
             <label htmlFor="manual-dev">Device name</label>
@@ -190,6 +196,7 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
       </div>
 
       <ListenMode />
+      {receipt}
 
       {rows.length === 0 ? (
         <div className="panel"><p className="muted">No repairs logged yet.</p></div>
