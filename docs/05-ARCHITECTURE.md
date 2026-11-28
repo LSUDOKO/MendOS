@@ -137,14 +137,14 @@ Security rules (sketch — run the `firestore-security-rules-auditor` skill):
 | Key | Default | Use |
 |---|---|---|
 | `cloud_model_fast` | `gemini-3.5-flash-lite` | Hybrid cloud fallback, explanations |
-| `cloud_model_deep` | `gemini-3.8-flash` | PDFs, pack compiling, grounding |
+| `cloud_model_deep` | `gemini-3.5-flash-lite` | PDFs, pack compiling, grounding (`gemini-3.8-flash` stopped answering within 80 s on 29 Nov 2026; `gemini-3.5-flash` took ~18 s for a one-word reply) |
 | `live_model` | `gemini-3.1-flash-live-preview` | Voice coach |
 | `on_device_max_tokens` | `3000` | Router rule 6 (Android total request limit is 4,000 tokens) |
 | `uncertainty_samples` | `3` | R2 |
 | `uncertainty_escalate_threshold` | `0.6` | R2 |
 | `commit_threshold` | `0.75` | R1 stop rule |
 | `hazard_locked_classes` | JSON list | F4 (can add, never remove below the code minimum) |
-| `feature_live_voice`, `feature_maps_finder`, `feature_listen_mode` | `true/true/false` | Feature flags |
+| `feature_live_voice`, `feature_maps_finder` | `false/true` | Feature flags (Live API off: firebase-js-sdk#10018) |
 | `cloud_kill_switch` | `false` | Force offline/on-device-only mode |
 
 ## 7. Request flow (web, diagnose)

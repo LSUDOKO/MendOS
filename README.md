@@ -23,15 +23,27 @@ Built for the #BuildHybridAI 2026 hackathon.
   (schema-checked with zod on web and kotlinx.serialization on Android).
 - **Next best check:** a Bayesian engine over a per-device fault model picks the question with the most information
   per second of effort ("Is the router's power light on?"), and commits when one cause passes 75 %.
-- **Guided steps:** a state machine releases repair steps one at a time, with waits, confirmations, fix verification, and a hands-free Gemini Live API voice coach when online.
+- **Guided steps:** a state machine releases repair steps one at a time, with waits and confirmations, then an optional
+  fix check from an "after" photo (same privacy path as the main form: private by default, redactor, Trust Receipt).
+- **Voice coach:** ask questions hands-free while you work. The browser's speech recognition turns your question into
+  text, the safety gate checks it, and a Firebase AI Logic hybrid model (`PREFER_ON_DEVICE`) answers out loud.
+  Questions about locked hazards get a fixed "call a professional" answer with no model call.
 - **Safety lock:** a deterministic gate blocks DIY steps for mains, capacitors, gas, refrigerant, microwaves, CRTs and
   swollen batteries. The model can make the lock stricter, never looser.
 - **Trust Receipt & image redactor:** before any cloud call, the app shows exactly what will be sent, with Wi-Fi keys, MACs, serials and
   similar values masked by a scrubber; sensitive photos can be kept local or redacted on a canvas brush before upload.
 - **Routing Ledger:** every answer records where it came from. The badge is the SDK's own `inferenceSource`
   (`ON_DEVICE` or `IN_CLOUD`); when no model ran it says `OFFLINE PACK` or `RULES`.
-- **Offline & pack compiler:** the web app is an installable PWA that reloads with no network; Android ships the same packs as assets, and online users can compile Search-grounded offline packs for registered devices or extract troubleshooting tables from PDF/text manuals.
-- **Local help & Listen Mode:** Google Maps grounding finds nearby parts stores, repair cafés, licensed technicians, and e-waste recyclers with source attributions; Listen Mode compares 8-band spectral audio fingerprints locally against a healthy baseline.
+- **Offline:** the web app is an installable PWA that reloads with no network; Android ships the same packs as assets.
+- **Pack compiler:** for a registered device, Gemini builds a repair pack against the pack's JSON Schema. Search
+  grounding is tried first for real sources. Every procedure goes through the safety gate before the pack is saved, and
+  the pack is marked as not checked by a person.
+- **Manual deep dive:** paste a troubleshooting section (scrubbed) or upload a PDF (sent as-is, and the Trust Receipt
+  says so); Gemini returns a schema-checked table of error codes, parts and checks.
+- **Local help:** nearby parts stores, repair cafés, technicians and e-waste drop-offs. Google Maps grounding is tried
+  first; if it fails, real places come from OpenStreetMap (Nominatim + Overpass), labelled as non-AI.
+- **Listen Mode:** records an 8-band sound fingerprint of a healthy fan, pump or motor and compares later recordings to
+  it, on the device. No raw audio is stored.
 - **Can-Do meter & Repair-or-Replace:** deterministic self-efficacy score and cost/e-waste comparison across DIY, repair café, professional repair, and replacement.
 - **Repair history & Asset Vault:** anonymous Firebase Auth plus Firestore with an offline cache; the web and Android apps write to
   the same `users/{uid}/repairs` collection, with repair-café JSON export.
@@ -50,6 +62,10 @@ phone). The phone status bar is cropped out.
 | Routing Ledger | Safety lock | Guided steps |
 |---|---|---|
 | ![](docs/screenshots/04-routing-ledger.png) | ![](docs/screenshots/05-safety-lock.png) | ![](docs/screenshots/06-guided-steps.png) |
+
+| Finder (OpenStreetMap fallback) | Fix check on a redacted photo | Pack compiler | Manual deep dive |
+|---|---|---|---|
+| ![](docs/screenshots/08-finder-openstreetmap.png) | ![](docs/screenshots/09-verify-fix-redacted.png) | ![](docs/screenshots/10-pack-compiler.png) | ![](docs/screenshots/11-manual-table.png) |
 
 ### Android (moto g34 5G, Android 15)
 
@@ -93,6 +109,13 @@ same JSON vectors in `packages/shared-core/tests/vectors/`.
 | Offline repair packs | Real but hand-written: four starter packs (router, washer, monitor, bike) marked `hand_checked`. Fault priors and likelihoods are estimates, not measured field data. |
 | Safety gate and scrubber | Real, deterministic code; tested with 52 hazard vectors and 74 scrubber vectors (68 containing secrets, 6 without). |
 | Eval scenarios | Written for this project (30 cases), not collected from real users. |
+| Manual deep dive (pasted text) | Real: live Gemini call, schema-checked; tested with a washer error-code section (29 Nov 2026). PDF upload uses the same call but was not tested with a real manual. |
+| Pack compiler | Real: live Gemini call against the RepairPack JSON Schema, then the safety gate; an LG WM3600HWA pack was compiled and saved. Search grounding returned HTTP 429 on this project's free tier, so tested packs have no sources and are marked `needs_sources`. |
+| Local help finder | Google Maps grounding returned HTTP 429 (free-tier quota) on every try, so it has not produced a result yet. The OpenStreetMap fallback is real data and returned places for Indiranagar, Bengaluru and central Amsterdam. |
+| Voice coach | The model turn and the safety refusal were tested in code (live `IN_CLOUD` answer, capacitor question refused with no call). Speech recognition with a real microphone has not been tested by us. The Gemini Live API path exists but is off by default: in browsers it fails with "App Check token is invalid" ([firebase-js-sdk#10018](https://github.com/firebase/firebase-js-sdk/issues/10018)). |
+| Fix check from an "after" photo | Real: a private photo stays local; after redaction it goes through the Trust Receipt and returned a live `IN_CLOUD` verdict. |
+| Image redactor | Real: canvas brush; the painted copy is what gets sent. |
+| Listen Mode | Real Web Audio code, tested only with Chrome's fake microphone, not with a real appliance. |
 
 ## Eval
 
@@ -121,7 +144,7 @@ so calls are spaced 6 s apart; the pause is not counted in latency.
 
 | Suite | Command | Result |
 |---|---|---|
-| Shared core (TypeScript, Vitest) | `npm test` | 243 passed ([output](docs/terminal/unit-tests.txt)) |
+| Shared core (TypeScript, Vitest) | `npm test` | 248 passed ([output](docs/terminal/unit-tests.txt)) |
 | Shared core (Kotlin, JUnit, same vectors) | `cd apps/android && ./gradlew :core:test` | 50 passed ([output](docs/terminal/android-core-tests.txt)) |
 | Firestore rules (emulator) | `npm run test:rules` | 10 passed ([output](docs/terminal/firestore-rules.txt)) |
 | Web e2e, dev server (incl. one real cloud call) | `npx playwright test --project dev` | 6 tests |
@@ -203,6 +226,14 @@ docs/                  Design docs, test matrix, screenshots, terminal output
   against real repair outcomes.
 - Photo verification of steps falls back to a yes/no question on Android.
 - The eval has 30 scenarios written by the developer, which is small, and the numbers above come from a single run.
+- Google Search and Maps grounding return HTTP 429 on this project's free-tier Gemini plan, so the finder falls back
+  to OpenStreetMap and compiled packs have no sources. Grounding needs a paid tier.
+- The Gemini Live API voice session does not work in browsers while App Check is enforced (firebase-js-sdk#10018);
+  the voice coach uses browser speech recognition plus a normal model call instead. Chrome's speech recognition sends
+  audio to Google's speech service, which the Trust Receipt states.
+- Public OpenStreetMap Overpass servers are often overloaded (we saw 502/504); the app tries three servers twice and
+  then offers a plain map search link.
+- Compiled packs are generated by a model and not reviewed by a person; the app says so wherever one is used.
 - The scrubber is pattern-based. It covers the secret formats in its test vectors, not every possible format.
 - The debug APK needs its App Check debug token registered before AI calls work; the offline path works without it.
 - MendOS gives general guidance for low-risk repairs and is not a substitute for a qualified technician.
