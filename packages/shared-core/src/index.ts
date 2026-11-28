@@ -16,3 +16,5 @@ export * from "./impact/canDo";
 export * from "./impact/advisor";
 export * from "./audio/spectrum";
 export * from "./packs";
+export * from "./packs/compiled";
+export * from "./schemas/manual";
