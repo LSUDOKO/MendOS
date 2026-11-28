@@ -194,8 +194,21 @@ Reply ONLY with JSON matching the schema: summary (2-3 sentences), errorCodes, p
 
 // ---------------------------------------------------------------- F7 pack compiler
 
-export function packPayload(o: { category: DeviceType; brand: string; model: string }) {
-  return scrubDeep({ category: o.category, brand: o.brand, model: o.model });
+export type PackOpts = { category: DeviceType; brand: string; model: string; sourceUrl?: string };
+
+export function packPayload(o: PackOpts) {
+  return scrubDeep({ category: o.category, brand: o.brand, model: o.model, ...(o.sourceUrl ? { pageToRead: o.sourceUrl } : {}) });
+}
+
+/** https only, no credentials or local hosts: the model fetches this page from Google's servers. */
+export function validSourceUrl(u: string): string | null {
+  try {
+    const url = new URL(u.trim());
+    if (url.protocol !== "https:" || url.username || url.password || /^(localhost|127\.|10\.|192\.168\.)/.test(url.hostname)) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
 
 const PACK_PROMPT = (c: { category: string; brand: string; model: string }) =>
@@ -214,9 +227,9 @@ export type CompileResult = { pack: RepairPack | null; summary: string; sources:
  * the model alone with the same schema and is marked "needs_sources". Either way the safety gate
  * removes procedures it locks before the pack is saved.
  */
-export async function compileRepairPack(fb: Fb, o: { category: DeviceType; brand: string; model: string }): Promise<CompileResult> {
+export async function compileRepairPack(fb: Fb, o: PackOpts): Promise<CompileResult> {
   const t0 = performance.now();
-  const c = packPayload(o).value as typeof o;
+  const c = packPayload(o).value as Omit<PackOpts, "sourceUrl">;
   const model = rcValue("cloud_model_deep");
   const prompt = PACK_PROMPT(c);
   const schema = repairPackJsonSchema();
@@ -224,11 +237,22 @@ export async function compileRepairPack(fb: Fb, o: { category: DeviceType; brand
   let sources: GroundedPlace[] = [];
   let notes = "";
   let grounded = false;
-  if (!groundingPaused("packCompile", t0)) try {
-    // Grounding cannot be combined with a response schema, so this pass gathers sourced notes.
-    const g = await cloudModel(fb, { model, tools: [{ googleSearch: {} }] }).generateContent(
-      `Find official troubleshooting, error codes, LED meanings and common low-risk fixes for the ${c.category} ${c.brand} ${c.model}. Summarise as compact notes.`,
-    );
+  // Grounding tools cannot be combined with a response schema, so a first pass gathers sourced notes.
+  const ask = `Find official troubleshooting, error codes, LED meanings and common low-risk fixes for the ${c.category} ${c.brand} ${c.model}. Summarise as compact notes.`;
+  if (o.sourceUrl) {
+    // URL context (works on the free tier): the model reads the page the user chose.
+    try {
+      const g = await cloudModel(fb, { model, tools: [{ urlContext: {} }] }).generateContent(`${ask} Use only this page: ${o.sourceUrl}`);
+      const meta = g.response.candidates?.[0]?.urlContextMetadata?.urlMetadata ?? [];
+      sources = meta.flatMap((u) => (u.retrievedUrl && u.urlRetrievalStatus === "URL_RETRIEVAL_STATUS_SUCCESS" ? [{ title: u.retrievedUrl, uri: u.retrievedUrl }] : []));
+      if (sources.length) { notes = g.response.text(); grounded = true; }
+      logOk({ feature: "packCompile", route: "cloud_url_context", model, t0, schemaValid: null, bytesSent: bytes(ask) + o.sourceUrl.length,
+        reason: sources.length ? `URL context read ${sources.length} page(s).` : `URL context could not read the page (${meta.map((u) => u.urlRetrievalStatus).join(", ") || "no metadata"}).` }, g);
+    } catch (e) {
+      logNoModel({ feature: "packCompile", route: "cloud_url_context_failed", t0, bytesSent: 0, reason: `URL context failed: ${friendlyError(e)}` });
+    }
+  } else if (!groundingPaused("packCompile", t0)) try {
+    const g = await cloudModel(fb, { model, tools: [{ googleSearch: {} }] }).generateContent(ask);
     sources = (g.response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [])
       .flatMap((x) => (x.web?.uri ? [{ title: x.web.title ?? x.web.uri, uri: x.web.uri }] : []));
     notes = g.response.text();
@@ -258,7 +282,7 @@ export async function compileRepairPack(fb: Fb, o: { category: DeviceType; brand
         pack: p,
         grounded,
         sources,
-        summary: `Saved offline pack "${p.packId}": ${p.faultModel.faults.length} faults, ${p.faultModel.checks.length} checks, ${p.errorCodes.length} error codes, ${p.procedures.length} procedures.${dropped} ${grounded ? "Built from Google Search sources." : "Search grounding was unavailable, so it is built from the model alone and marked as needing sources."} Not checked by a person.`,
+        summary: `Saved offline pack "${p.packId}": ${p.faultModel.faults.length} faults, ${p.faultModel.checks.length} checks, ${p.errorCodes.length} error codes, ${p.procedures.length} procedures.${dropped} ${grounded ? (o.sourceUrl ? "Built from the page you gave." : "Built from Google Search sources.") : o.sourceUrl ? "The page could not be read, so it is built from the model alone and marked as needing sources." : "Search grounding was unavailable, so it is built from the model alone and marked as needing sources. Add a manual or support page URL to source it."} Not checked by a person.`,
       };
     }
     if (gated && !gated.ok) lastErr = gated.error;

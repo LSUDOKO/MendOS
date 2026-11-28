@@ -3,7 +3,7 @@ import { DEVICE_TYPES, impactTotals, type DeviceType } from "@mendos/shared-core
 import type { Fb } from "../firebase/init";
 import { watchRepairs, type RepairLog } from "../data/repairs";
 import { addAsset, loadCustomPacks, removeAsset, saveCustomPack, watchAssets, type HomeAsset } from "../data/assets";
-import { compileRepairPack, extractManualTroubleshooting, friendlyError, manualPayload, packPayload, type GroundedPlace, type ManualExtractResult } from "../ai/cloudPipelines";
+import { compileRepairPack, extractManualTroubleshooting, friendlyError, manualPayload, packPayload, validSourceUrl, type GroundedPlace, type ManualExtractResult } from "../ai/cloudPipelines";
 import { useReceipt } from "../ui/useReceipt";
 import { ListenMode } from "./ListenMode";
 
@@ -15,6 +15,7 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
   const [brand, setBrand] = useState("");
   const [model, setModel] = useState("");
   const [compileBusy, setCompileBusy] = useState(false);
+  const [sourceUrl, setSourceUrl] = useState("");
   const [compileMsg, setCompileMsg] = useState("");
   const [compileSources, setCompileSources] = useState<GroundedPlace[]>([]);
   const [customPackCount, setCustomPackCount] = useState(() => loadCustomPacks().length);
@@ -42,13 +43,16 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
   const onCompilePack = async (a: HomeAsset) => {
     if (!fb) return setCompileMsg("Firebase is not configured.");
     if (!navigator.onLine) return setCompileMsg("Reconnect to the internet to compile an offline pack.");
-    const { value, findings } = packPayload(a);
-    if (!(await ask({ payload: value, findings, destination: "Gemini (cloud) with Google Search grounding, via Firebase AI Logic" }))) return;
+    const url = sourceUrl.trim() ? validSourceUrl(sourceUrl) : null;
+    if (sourceUrl.trim() && !url) return setCompileMsg("Use a public https:// link to the manual or support page.");
+    const opts = { category: a.category, brand: a.brand, model: a.model, sourceUrl: url ?? undefined };
+    const { value, findings } = packPayload(opts);
+    if (!(await ask({ payload: value, findings, destination: url ? "Gemini (cloud) with URL context, via Firebase AI Logic" : "Gemini (cloud) with Google Search grounding, via Firebase AI Logic" }))) return;
     setCompileBusy(true);
     setCompileMsg("");
     setCompileSources([]);
     try {
-      const r = await compileRepairPack(fb, { category: a.category, brand: a.brand, model: a.model });
+      const r = await compileRepairPack(fb, opts);
       if (r.pack) {
         saveCustomPack(fb, r.pack);
         setCustomPackCount(loadCustomPacks().length);
@@ -135,6 +139,9 @@ export function Vault({ fb, uid }: { fb: Fb | null; uid: string | null }) {
           <input type="text" value={model} onChange={(e) => setModel(e.target.value)} placeholder="Model (e.g. Archer AX55)" aria-label="Model" />
           <button type="submit" className="primary">Add device</button>
         </form>
+        <label htmlFor="pack-url" style={{ marginTop: 8, display: "block" }}>Manual or support page URL for the pack (optional, recommended)</label>
+        <input id="pack-url" type="url" inputMode="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)}
+          placeholder="https://www.lg.com/us/support/... (the model reads this page and cites it)" />
         {compileMsg && <p className="notice" style={{ marginTop: 8 }}>{compileMsg}</p>}
         {compileSources.length > 0 && (
           <ul className="small" style={{ marginTop: 4 }}>

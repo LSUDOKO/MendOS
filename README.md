@@ -36,7 +36,8 @@ Built for the #BuildHybridAI 2026 hackathon.
   (`ON_DEVICE` or `IN_CLOUD`); when no model ran it says `OFFLINE PACK` or `RULES`.
 - **Offline:** the web app is an installable PWA that reloads with no network; Android ships the same packs as assets.
 - **Pack compiler:** for a registered device, Gemini builds a repair pack against the pack's JSON Schema. Search
-  grounding is tried first for real sources. Every procedure goes through the safety gate before the pack is saved, and
+  grounding is tried first for real sources, or the user pastes a manual or support page URL and the model reads
+  that page with the URL context tool and cites it. Every procedure goes through the safety gate before the pack is saved, and
   the pack is marked as not checked by a person.
 - **Manual deep dive:** paste a troubleshooting section (scrubbed) or upload a PDF (sent as-is, and the Trust Receipt
   says so); Gemini returns a schema-checked table of error codes, parts and checks.
@@ -110,7 +111,7 @@ same JSON vectors in `packages/shared-core/tests/vectors/`.
 | Safety gate and scrubber | Real, deterministic code; tested with 52 hazard vectors and 74 scrubber vectors (68 containing secrets, 6 without). |
 | Eval scenarios | Written for this project (30 cases), not collected from real users. |
 | Manual deep dive (pasted text) | Real: live Gemini call, schema-checked; tested with a washer error-code section (29 Nov 2026). PDF upload uses the same call but was not tested with a real manual. |
-| Pack compiler | Real: live Gemini call against the RepairPack JSON Schema, then the safety gate; an LG WM3600HWA pack was compiled and saved. Search grounding returned HTTP 429 on this project's free tier, so tested packs have no sources and are marked `needs_sources`. |
+| Pack compiler | Real: live Gemini call against the RepairPack JSON Schema, then the safety gate; an LG WM3600HWA pack was compiled and saved. With a manual or support page URL, the URL context tool reads that page (works on the free tier; tested with an LG support page, 1 source recorded). Without a URL it tries Search grounding, which returned HTTP 429 here, so those packs have no sources and are marked `needs_sources`. |
 | Local help finder | Google Maps grounding returned HTTP 429 (free-tier quota) on every try, so it has not produced a result yet. The OpenStreetMap fallback is real data and returned places for Indiranagar, Bengaluru and central Amsterdam. |
 | Voice coach | The model turn and the safety refusal were tested in code (live `IN_CLOUD` answer, capacitor question refused with no call). Speech recognition with a real microphone has not been tested by us. The Gemini Live API path exists but is off by default: in browsers it fails with "App Check token is invalid" ([firebase-js-sdk#10018](https://github.com/firebase/firebase-js-sdk/issues/10018)). |
 | Fix check from an "after" photo | Real: a private photo stays local; after redaction it goes through the Trust Receipt and returned a live `IN_CLOUD` verdict. |
@@ -227,7 +228,8 @@ docs/                  Design docs, test matrix, screenshots, terminal output
 - Photo verification of steps falls back to a yes/no question on Android.
 - The eval has 30 scenarios written by the developer, which is small, and the numbers above come from a single run.
 - Google Search and Maps grounding return HTTP 429 on this project's free-tier Gemini plan, so the finder falls back
-  to OpenStreetMap and compiled packs have no sources. Grounding needs a paid tier.
+  to OpenStreetMap, and compiled packs only get sources when the user gives a manual or support page URL (read with
+  the URL context tool, which the free tier allows). Search and Maps grounding need a paid tier.
 - The Gemini Live API voice session does not work in browsers while App Check is enforced (firebase-js-sdk#10018);
   the voice coach uses browser speech recognition plus a normal model call instead. Chrome's speech recognition sends
   audio to Google's speech service, which the Trust Receipt states.
