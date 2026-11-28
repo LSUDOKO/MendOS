@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { DEVICE_TYPES, type DeviceType } from "@mendos/shared-core";
 import { LedTapper, type LedReading } from "./LedTapper";
+import { ImageRedactor } from "./ImageRedactor";
 
 export type SnapValues = {
   device: DeviceType;
@@ -28,6 +29,7 @@ async function readPhoto(file: File): Promise<SnapValues["photo"]> {
 export function SnapForm({ initial, busy, onSubmit }: { initial?: Partial<SnapValues>; busy: boolean; onSubmit: (v: SnapValues) => void }) {
   const [v, setV] = useState<SnapValues>({ device: "router", symptom: "", errorCode: "", led: null, goal: "", ...initial });
   const [err, setErr] = useState("");
+  const [redacting, setRedacting] = useState(false);
   const set = (p: Partial<SnapValues>) => setV((x) => ({ ...x, ...p }));
 
   return (
@@ -73,6 +75,21 @@ export function SnapForm({ initial, busy, onSubmit }: { initial?: Partial<SnapVa
               <input type="checkbox" checked={v.photo.sensitive} onChange={(e) => set({ photo: { ...v.photo!, sensitive: e.target.checked } })} />
               <span>This photo may show private details (Wi-Fi key, serial, MAC). Keep it on this device.</span>
             </label>
+            {v.photo.sensitive && !redacting && (
+              <button type="button" className="link" onClick={() => setRedacting(true)}>
+                Paint over private details to allow cloud diagnosis
+              </button>
+            )}
+            {redacting && (
+              <ImageRedactor
+                imageUrl={v.photo.url}
+                onCancel={() => setRedacting(false)}
+                onApply={(redacted) => {
+                  set({ photo: { ...redacted, sensitive: false } });
+                  setRedacting(false);
+                }}
+              />
+            )}
           </>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { buildTrustReceipt, packFor, type OnDeviceStatus, type TrustReceipt as Receipt } from "@mendos/shared-core";
+import { buildTrustReceipt, packFor, STARTER_PACKS, type OnDeviceStatus, type TrustReceipt as Receipt } from "@mendos/shared-core";
 import { ensureSignedIn, initFirebase, refreshRemoteConfig } from "./firebase/init";
+import { loadCustomPacks } from "./data/assets";
 import { onDeviceStatus } from "./ai/hybrid";
 import { cloudPayload, diagnose, routeFor, type DiagnoseInput, type DiagnoseResult } from "./ai/run";
 import { CapabilityBanner } from "./features/CapabilityBanner";
@@ -58,7 +59,7 @@ export default function App() {
   const submit = (v: SnapValues) => {
     setValues(v);
     setResult(null);
-    const pack = packFor(v.device);
+    const pack = packFor(v.device, [...loadCustomPacks(), ...STARTER_PACKS]);
     const input: DiagnoseInput = {
       symptom: v.symptom,
       deviceHint: v.device,
@@ -110,8 +111,8 @@ export default function App() {
         <main>
           <SnapForm key={formKey} initial={seed} busy={busy} onSubmit={submit} />
           {values && result && (
-            <Diagnosis key={JSON.stringify(result).length + values.symptom} values={values} result={result} pack={packFor(values.device)} onLogged={(o) => {
-              const pack = packFor(values.device);
+            <Diagnosis key={JSON.stringify(result).length + values.symptom} fb={fb} nano={nano} values={values} result={result} pack={packFor(values.device, [...loadCustomPacks(), ...STARTER_PACKS])} onLogged={(o) => {
+              const pack = packFor(values.device, [...loadCustomPacks(), ...STARTER_PACKS]);
               void logRepair(fb, {
                 category: values.device,
                 faultId: o.faultId,

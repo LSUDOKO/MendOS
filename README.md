@@ -23,16 +23,18 @@ Built for the #BuildHybridAI 2026 hackathon.
   (schema-checked with zod on web and kotlinx.serialization on Android).
 - **Next best check:** a Bayesian engine over a per-device fault model picks the question with the most information
   per second of effort ("Is the router's power light on?"), and commits when one cause passes 75 %.
-- **Guided steps:** a state machine releases repair steps one at a time, with waits and confirmations.
+- **Guided steps:** a state machine releases repair steps one at a time, with waits, confirmations, fix verification, and a hands-free Gemini Live API voice coach when online.
 - **Safety lock:** a deterministic gate blocks DIY steps for mains, capacitors, gas, refrigerant, microwaves, CRTs and
   swollen batteries. The model can make the lock stricter, never looser.
-- **Trust Receipt:** before any cloud call, the app shows exactly what will be sent, with Wi-Fi keys, MACs, serials and
-  similar values masked by a scrubber.
+- **Trust Receipt & image redactor:** before any cloud call, the app shows exactly what will be sent, with Wi-Fi keys, MACs, serials and
+  similar values masked by a scrubber; sensitive photos can be kept local or redacted on a canvas brush before upload.
 - **Routing Ledger:** every answer records where it came from. The badge is the SDK's own `inferenceSource`
   (`ON_DEVICE` or `IN_CLOUD`); when no model ran it says `OFFLINE PACK` or `RULES`.
-- **Offline:** the web app is an installable PWA that reloads with no network; Android ships the same packs as assets.
-- **Repair history:** anonymous Firebase Auth plus Firestore with an offline cache; the web and Android apps write to
-  the same `users/{uid}/repairs` collection.
+- **Offline & pack compiler:** the web app is an installable PWA that reloads with no network; Android ships the same packs as assets, and online users can compile Search-grounded offline packs for registered devices or extract troubleshooting tables from PDF/text manuals.
+- **Local help & Listen Mode:** Google Maps grounding finds nearby parts stores, repair cafés, licensed technicians, and e-waste recyclers with source attributions; Listen Mode compares 8-band spectral audio fingerprints locally against a healthy baseline.
+- **Can-Do meter & Repair-or-Replace:** deterministic self-efficacy score and cost/e-waste comparison across DIY, repair café, professional repair, and replacement.
+- **Repair history & Asset Vault:** anonymous Firebase Auth plus Firestore with an offline cache; the web and Android apps write to
+  the same `users/{uid}/repairs` collection, with repair-café JSON export.
 
 ## Screenshots
 
@@ -119,7 +121,7 @@ so calls are spaced 6 s apart; the pause is not counted in latency.
 
 | Suite | Command | Result |
 |---|---|---|
-| Shared core (TypeScript, Vitest) | `npm test` | 235 passed ([output](docs/terminal/unit-tests.txt)) |
+| Shared core (TypeScript, Vitest) | `npm test` | 243 passed ([output](docs/terminal/unit-tests.txt)) |
 | Shared core (Kotlin, JUnit, same vectors) | `cd apps/android && ./gradlew :core:test` | 50 passed ([output](docs/terminal/android-core-tests.txt)) |
 | Firestore rules (emulator) | `npm run test:rules` | 10 passed ([output](docs/terminal/firestore-rules.txt)) |
 | Web e2e, dev server (incl. one real cloud call) | `npx playwright test --project dev` | 6 tests |

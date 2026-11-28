@@ -1,8 +1,11 @@
 import type { SnapValues } from "./SnapForm";
+import { RC_DEFAULTS, type RcKey } from "../firebase/config";
+import { rcValue } from "../firebase/init";
+import { ledger } from "../ai/ledger";
 
 export type Scenario = { id: string; title: string; what: string; values: Partial<SnapValues> };
 
-// F12: preloaded scenarios. Photos are not bundled yet; add your own photo in the form.
+// F12: preloaded scenarios.
 export const SCENARIOS: Scenario[] = [
   {
     id: "router-amber",
@@ -37,10 +40,15 @@ export const SCENARIOS: Scenario[] = [
 ];
 
 export function Judges({ onLoad }: { onLoad: (s: Scenario) => void }) {
+  const rcKeys = Object.keys(RC_DEFAULTS) as RcKey[];
+
   return (
     <main>
       <div className="panel">
-        <h1>Try a scenario</h1>
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+          <h1>Try a scenario</h1>
+          <button type="button" onClick={() => ledger.export()}>Export Routing Ledger</button>
+        </div>
         <p>Each scenario fills the form; nothing is pre-recorded. To see on-device Gemini Nano, use Chrome desktop with the Prompt API flag enabled (see README). Without it, the cloud path or the offline pack runs, and the ledger says which.</p>
       </div>
       {SCENARIOS.map((s) => (
@@ -50,6 +58,17 @@ export function Judges({ onLoad }: { onLoad: (s: Scenario) => void }) {
           <button className="primary" onClick={() => onLoad(s)}>Load scenario</button>
         </div>
       ))}
+      <div className="panel">
+        <h2>Active Remote Config values</h2>
+        <p className="small muted">Fetched from Firebase Remote Config with in-code defaults as fallback.</p>
+        <div className="grid2" style={{ marginTop: 8 }}>
+          {rcKeys.map((k) => (
+            <div key={k} className="small">
+              <code>{k}</code>: <b>{String(rcValue(k))}</b>
+            </div>
+          ))}
+        </div>
+      </div>
     </main>
   );
 }

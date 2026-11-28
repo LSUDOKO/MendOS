@@ -8,16 +8,19 @@ import {
   type DiagnosisCard,
   type FaultModel,
   type Observation,
+  type OnDeviceStatus,
   type RepairPack,
   type SafetyDecision,
 } from "@mendos/shared-core";
 import type { DiagnoseResult } from "../ai/run";
-import { rcValue } from "../firebase/init";
+import { rcValue, type Fb } from "../firebase/init";
 import { Badge } from "../ui/Badge";
 import { speak } from "../ui/speak";
 import { Steps } from "./Steps";
 import type { SnapValues } from "./SnapForm";
-
+import { Finder } from "./Finder";
+import { CanDoAdvisor } from "./CanDoAdvisor";
+import { VerifyFix } from "./VerifyFix";
 
 /** Blend the model's hypotheses into the pack priors as soft evidence (never as a decision). */
 function withModelPrior(model: FaultModel, card: DiagnosisCard | null): FaultModel {
@@ -26,7 +29,9 @@ function withModelPrior(model: FaultModel, card: DiagnosisCard | null): FaultMod
   return { ...model, faults: model.faults.map((f) => ({ ...f, prior: f.prior * (0.5 + (p.get(f.id) ?? 0)) })) };
 }
 
-export function Diagnosis({ values, result, pack, onLogged }: {
+export function Diagnosis({ fb = null, nano = "unavailable", values, result, pack, onLogged }: {
+  fb?: Fb | null;
+  nano?: OnDeviceStatus;
   values: SnapValues;
   result: DiagnoseResult;
   pack: RepairPack | undefined;
@@ -34,7 +39,8 @@ export function Diagnosis({ values, result, pack, onLogged }: {
 }) {
   const card = result.kind === "card" ? result.card : null;
   const [obs, setObs] = useState<Observation[]>([]);
-  const [fixed, setFixed] = useState(false);
+  const [stepsDone, setStepsDone] = useState(false);
+  const [loggedOutcome, setLoggedOutcome] = useState<"fixed" | "not_fixed" | null>(null);
 
   const safety: SafetyDecision = useMemo(() => {
     let extra: string[] = [];
@@ -77,14 +83,20 @@ export function Diagnosis({ values, result, pack, onLogged }: {
       </div>
 
       {safety.locked ? (
-        <div className="panel lock" role="alert">
-          <h2>Stop — call a qualified professional</h2>
-          <p>{safety.reason}</p>
-          {safety.emergency ? <p className="notice"><b>{safety.emergency}</b></p> : null}
-          <p className="small muted">MendOS does not show DIY steps for this. Locked by rule ({safety.hazardClass}); sources: {safety.sources.join(", ")}.</p>
-        </div>
+        <>
+          <div className="panel lock" role="alert">
+            <h2>Stop — call a qualified professional</h2>
+            <p>{safety.reason}</p>
+            {safety.emergency ? <p className="notice"><b>{safety.emergency}</b></p> : null}
+            <p className="small muted">MendOS does not show DIY steps for this. Locked by rule ({safety.hazardClass}); sources: {safety.sources.join(", ")}.</p>
+          </div>
+          <Finder fb={fb} kind="pro" defaultQuery={`${values.device} licensed technician repair or e-waste recycling (${safety.hazardClass})`} />
+        </>
       ) : !pack ? (
-        <div className="panel"><p>No repair pack for this device yet. Describe it to a repair café or professional with the details above.</p></div>
+        <div className="panel">
+          <p>No repair pack for this device yet. You can compile an offline pack for your exact model in the History &amp; Vault tab, or find a repair café below.</p>
+          <Finder fb={fb} kind="repair_cafe" defaultQuery={`${values.device} repair cafe or parts`} />
+        </div>
       ) : state?.status === "ask" ? (
         <div className="panel">
           <h2>Next check</h2>
@@ -107,20 +119,38 @@ export function Diagnosis({ values, result, pack, onLogged }: {
         </div>
       ) : state ? (
         <Committed
+          fb={fb}
+          nano={nano}
           pack={pack}
           faultId={state.status === "commit" ? state.faultId : Object.entries(state.posterior).sort((a, b) => b[1] - a[1])[0]![0]}
           sure={state.status === "commit"}
           confirmations={safety.confirmations}
-          fixed={fixed}
-          onFixed={(fid) => { setFixed(true); onLogged({ faultId: fid, fixed: true, card }); }}
+          symptomSummary={card?.symptomSummary ?? values.symptom}
+          stepsDone={stepsDone}
+          loggedOutcome={loggedOutcome}
+          onStepsDone={() => setStepsDone(true)}
+          onVerified={(fid, ok) => {
+            setLoggedOutcome(ok ? "fixed" : "not_fixed");
+            onLogged({ faultId: fid, fixed: ok, card });
+          }}
         />
       ) : null}
     </>
   );
 }
 
-function Committed({ pack, faultId, sure, confirmations, fixed, onFixed }: {
-  pack: RepairPack; faultId: string; sure: boolean; confirmations: string[]; fixed: boolean; onFixed: (f: string) => void;
+function Committed({ fb, nano, pack, faultId, sure, confirmations, symptomSummary, stepsDone, loggedOutcome, onStepsDone, onVerified }: {
+  fb: Fb | null;
+  nano: OnDeviceStatus;
+  pack: RepairPack;
+  faultId: string;
+  sure: boolean;
+  confirmations: string[];
+  symptomSummary: string;
+  stepsDone: boolean;
+  loggedOutcome: "fixed" | "not_fixed" | null;
+  onStepsDone: () => void;
+  onVerified: (f: string, fixed: boolean) => void;
 }) {
   const fault = pack.faultModel.faults.find((f) => f.id === faultId)!;
   const proc = pack.procedures.find((p) => p.faultId === faultId);
@@ -131,12 +161,46 @@ function Committed({ pack, faultId, sure, confirmations, fixed, onFixed }: {
         {fault.healthy && <p>Your {pack.device.category} looks normal. The problem is probably elsewhere.</p>}
         {!sure && <p className="notice">MendOS could not narrow this down with confidence. If the steps below don't help, a repair café or technician can.</p>}
       </div>
-      {fixed ? (
+
+      {proc && (
+        <CanDoAdvisor
+          category={pack.device.category}
+          difficulty={proc.difficulty}
+          minutes={proc.minutes}
+          tools={proc.tools}
+          locked={false}
+          replacementPriceUsd={pack.replacementPriceUsd}
+        />
+      )}
+
+      {loggedOutcome === "fixed" ? (
         <div className="panel"><h2>Fixed ✓</h2><p>Logged to your repair history.</p></div>
+      ) : loggedOutcome === "not_fixed" ? (
+        <>
+          <div className="panel">
+            <h2>Logged as not fixed yet</h2>
+            <p className="muted">Try a nearby repair café or parts store below.</p>
+          </div>
+          <Finder fb={fb} kind="repair_cafe" defaultQuery={`${pack.device.category} ${fault.label} repair cafe`} />
+        </>
+      ) : stepsDone ? (
+        <VerifyFix
+          fb={fb}
+          category={pack.device.category}
+          faultLabel={fault.label}
+          onDevice={nano}
+          onComplete={(ok) => onVerified(faultId, ok)}
+        />
       ) : proc ? (
-        <Steps proc={proc} confirmations={confirmations} onDone={() => onFixed(faultId)} />
+        <>
+          <Steps proc={proc} confirmations={confirmations} fb={fb} symptomSummary={symptomSummary} onDone={onStepsDone} />
+          <Finder fb={fb} kind="parts" defaultQuery={`${pack.device.category} ${fault.label} replacement part or repair cafe`} />
+        </>
       ) : (
-        <div className="panel"><p>This needs a professional repair.</p></div>
+        <>
+          <div className="panel"><p>This needs a professional repair.</p></div>
+          <Finder fb={fb} kind="pro" defaultQuery={`${pack.device.category} ${fault.label} service center`} />
+        </>
       )}
     </>
   );

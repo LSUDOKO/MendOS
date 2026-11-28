@@ -12,4 +12,7 @@ export * from "./diagnosis/uncertainty";
 export * from "./diagnosis/networkPhases";
 export * from "./procedure/fsm";
 export * from "./impact/ledger";
+export * from "./impact/canDo";
+export * from "./impact/advisor";
+export * from "./audio/spectrum";
 export * from "./packs";

@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 import { isComplete, secondsLeft, start, status, transition, type FsmState, type Procedure } from "@mendos/shared-core";
+import type { Fb } from "../firebase/init";
 import { speak } from "../ui/speak";
+import { VoiceCoach } from "./VoiceCoach";
 
 /** F8 + R5: guided steps on a guarded state machine, with read-aloud and big-button mode. */
-export function Steps({ proc, confirmations, onDone }: { proc: Procedure; confirmations: string[]; onDone: () => void }) {
+export function Steps({ proc, confirmations, fb = null, symptomSummary = "", onDone }: {
+  proc: Procedure;
+  confirmations: string[];
+  fb?: Fb | null;
+  symptomSummary?: string;
+  onDone: () => void;
+}) {
   const [state, setState] = useState<FsmState>(() => start(proc, confirmations.length > 0));
   const [ticked, setTicked] = useState<boolean[]>(confirmations.map(() => false));
   const [msg, setMsg] = useState("");
@@ -46,6 +54,7 @@ export function Steps({ proc, confirmations, onDone }: { proc: Procedure; confir
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h2>{proc.title}</h2>
         <div className="row">
+          <VoiceCoach fb={fb} stepText={current?.text ?? proc.title} faultLabel={proc.title} symptomSummary={symptomSummary} />
           <button onClick={() => speak(proc.steps.map((s, i) => `Step ${i + 1}. ${s.text}`).join(" "))}>Read all aloud</button>
           <button aria-pressed={big} onClick={() => setBig(!big)}>{big ? "List view" : "Hands-busy mode"}</button>
         </div>
