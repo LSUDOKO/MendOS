@@ -82,7 +82,8 @@ test("washer OE: checks, confirmations, guided steps, then logged to history", a
     const b = page.getByRole("button", { name: /^(Done|Yes)$/ }).first();
     if (await b.isVisible().catch(() => false)) await b.click();
   }
-  await expect(page.getByText("Fixed ✓")).toBeVisible();
+  // F9: the steps end with an optional fix check; confirm it by hand so the repair is logged.
+  await page.getByRole("button", { name: "Yes, it's fixed ✓" }).click();
   await page.clock.resume();
   await page.getByRole("button", { name: "History" }).click();
   await expect(page.getByRole("heading", { name: "Repair history" })).toBeVisible();
