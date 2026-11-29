@@ -100,6 +100,8 @@ export type TrustReceipt = {
   destination: string;
   keptOnDevice: string[];
   willSend: unknown;
+  /** Binary attachments sent with the payload (e.g. a photo), listed with their size. */
+  attachments: Array<{ label: string; bytes: number }>;
   bytesSent: number;
   bytesKept: number;
 };
@@ -108,6 +110,8 @@ export function buildTrustReceipt(opts: {
   payload: unknown;
   findings: Finding[];
   localOnlyItems: Array<{ label: string; bytes: number }>;
+  /** Attachments that leave the device with the payload; their bytes count toward bytesSent. */
+  attachments?: Array<{ label: string; bytes: number }>;
   destination?: string;
   now?: Date;
 }): TrustReceipt {
@@ -121,7 +125,8 @@ export function buildTrustReceipt(opts: {
     destination: opts.destination ?? "Gemini (cloud) via Firebase AI Logic",
     keptOnDevice: kept,
     willSend: opts.payload,
-    bytesSent: new TextEncoder().encode(json).length,
+    attachments: opts.attachments ?? [],
+    bytesSent: new TextEncoder().encode(json).length + (opts.attachments ?? []).reduce((n, a) => n + a.bytes, 0),
     bytesKept: opts.localOnlyItems.reduce((n, i) => n + i.bytes, 0),
   };
 }

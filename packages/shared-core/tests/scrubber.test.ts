@@ -56,4 +56,10 @@ describe("scrubber behaviour", () => {
     expect(r.bytesKept).toBe(2048);
     expect(r.bytesSent).toBe(JSON.stringify(value).length);
   });
+
+  it("counts a sent photo in bytesSent", () => {
+    const r = buildTrustReceipt({ payload: { photo: true }, findings: [], localOnlyItems: [], attachments: [{ label: "Photo (redacted)", bytes: 5000 }] });
+    expect(r.attachments).toEqual([{ label: "Photo (redacted)", bytes: 5000 }]);
+    expect(r.bytesSent).toBe(JSON.stringify({ photo: true }).length + 5000);
+  });
 });

@@ -37,7 +37,8 @@ export function VerifyFix({ fb, category, faultLabel, onDevice, onComplete }: {
     const mayUseCloud = route.pipeline === "hybrid" && route.mode !== "ONLY_ON_DEVICE";
     if (fb && mayUseCloud) {
       const { payload, findings } = cloudPayload(input);
-      const ok = await ask({ payload, findings, localOnly: photo.sensitive ? [{ label: "After photo (marked private)", bytes: photo.bytes }] : [] });
+      const ok = await ask({ payload, findings, localOnly: photo.sensitive ? [{ label: "After photo (marked private)", bytes: photo.bytes }] : [],
+        attachments: payload.photo ? [{ label: "After photo", bytes: photo.bytes }] : [] });
       if (!ok) return setVerdict({ text: "Nothing was sent. Confirm the result yourself below.", source: "DETERMINISTIC" });
       input.consentCloud = true;
     }

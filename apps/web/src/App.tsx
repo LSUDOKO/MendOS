@@ -82,7 +82,8 @@ export default function App() {
       const local = [
         ...(v.photo?.sensitive ? [{ label: "Original photo (marked private)", bytes: v.photo.bytes }] : []),
       ];
-      setPending({ input: { ...input, consentCloud: true }, receipt: buildTrustReceipt({ payload, findings, localOnlyItems: local }) });
+      setPending({ input: { ...input, consentCloud: true }, receipt: buildTrustReceipt({ payload, findings, localOnlyItems: local,
+        attachments: payload.photo && v.photo ? [{ label: "Photo", bytes: v.photo.bytes }] : [] }) });
       return;
     }
     void run(input);

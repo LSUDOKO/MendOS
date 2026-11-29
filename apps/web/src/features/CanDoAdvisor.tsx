@@ -23,7 +23,7 @@ export function CanDoAdvisor({ category, difficulty, minutes, tools, locked, rep
     <div className="panel">
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
         <h3>Can-Do meter</h3>
-        <span className="badge" style={{ background: canDo.score >= 75 ? "var(--accent)" : canDo.score >= 50 ? "#2d5ea8" : "var(--danger)" }}>
+        <span className="badge" style={{ background: canDo.score >= 75 ? "var(--lime)" : canDo.score >= 50 ? "var(--butter)" : "var(--blush)" }}>
           {canDo.score}/100 · {canDo.level.replace("_", " ")}
         </span>
       </div>

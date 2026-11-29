@@ -30,6 +30,9 @@ export function TrustReceipt({ receipt, onSend, onCancel }: { receipt: Receipt; 
         <div>
           <h3>Will be sent</h3>
           <pre>{JSON.stringify(receipt.willSend, null, 2)}</pre>
+          {receipt.attachments.length > 0 && (
+            <ul>{receipt.attachments.map((a) => <li key={a.label}>{a.label} ({a.bytes.toLocaleString()} bytes)</li>)}</ul>
+          )}
           <p className="small muted">{receipt.bytesSent.toLocaleString()} bytes sent</p>
         </div>
       </div>
