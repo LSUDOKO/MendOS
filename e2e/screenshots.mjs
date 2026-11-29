@@ -6,6 +6,7 @@ const base = process.env.MENDOS_URL ?? "http://localhost:5173";
 const out = (n) => `docs/screenshots/${n}.png`;
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 1 });
+await ctx.addInitScript(() => localStorage.setItem("mendos.intro", "1"));
 const p = await ctx.newPage();
 const load = async (i) => {
   await p.goto(`${base}/#/judges`);
@@ -29,7 +30,7 @@ await p.screenshot({ path: out("02-trust-receipt"), fullPage: true });
 
 // 3. Real cloud answer via Firebase AI Logic, then the Routing Ledger.
 await p.getByRole("dialog").getByRole("button", { name: "Send" }).click();
-await p.getByRole("heading", { name: "Next check" }).waitFor({ timeout: 60_000 });
+await p.getByText("Next check").or(p.getByText(/Most likely|Stop/)).first().waitFor({ timeout: 90_000 });
 await p.screenshot({ path: out("03-cloud-diagnosis"), fullPage: true });
 await p.getByRole("button", { name: "How answers were made" }).click();
 await p.locator(".drawer").waitFor();
@@ -49,7 +50,7 @@ await load(2);
 await p.getByRole("button", { name: "Diagnose" }).click();
 await p.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
 const next = p.locator(".panel", { has: p.getByRole("heading", { name: "Next check" }) });
-for (let i = 0; i < 10 && !(await p.getByText(/Most likely:|Best guess/).count()); i++) await next.locator(".row button").first().click();
+for (let i = 0; i < 10 && !(await p.getByText(/Most likely:|Best guess/).count()); i++) await next.locator(".answers button").first().click();
 for (const box of await p.locator(".check input").all()) await box.check();
 await p.getByRole("button", { name: /show the steps/ }).click();
 await p.screenshot({ path: out("06-guided-steps"), fullPage: true });

@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// Skip the first-run intro so tests start on the app itself.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("mendos.intro", "1")); });
+
 test("router scenario offline: pack diagnosis without any AI call", async ({ page, context }) => {
   await page.goto("/#/judges");
   await page.getByRole("button", { name: "Load scenario" }).first().click();
@@ -70,7 +73,7 @@ test("washer OE: checks, confirmations, guided steps, then logged to history", a
   await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
   const next = page.locator(".panel", { has: page.getByRole("heading", { name: "Next check" }) });
   for (let i = 0; i < 10 && !(await page.getByText(/Most likely:|Best guess/).count()); i++) {
-    await next.locator(".row button").first().click();
+    await next.locator(".answers button").first().click();
   }
   await expect(page.getByText(/Most likely:|Best guess/)).toBeVisible();
   // Fake timers only from here on, so sign-in and Firestore keep real time; steps with waits fast-forward.
