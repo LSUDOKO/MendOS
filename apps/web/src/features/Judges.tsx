@@ -2,6 +2,9 @@ import type { SnapValues } from "./SnapForm";
 import { RC_DEFAULTS, type RcKey } from "../firebase/config";
 import { rcValue } from "../firebase/init";
 import { ledger } from "../ai/ledger";
+import { Wifi, Laptop, WashingMachine, Monitor, EyeOff, Download } from "lucide-react";
+
+const LOOK = { "router-amber": [Wifi, "butter"], "router-fine": [Laptop, "mist"], "washer-oe": [WashingMachine, "lime"], "monitor-open": [Monitor, "blush"], "label-privacy": [EyeOff, "lilac"] } as const;
 
 export type Scenario = { id: string; title: string; what: string; values: Partial<SnapValues> };
 
@@ -47,17 +50,24 @@ export function Judges({ onLoad }: { onLoad: (s: Scenario) => void }) {
       <div className="panel">
         <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
           <h1>Try a scenario</h1>
-          <button type="button" onClick={() => ledger.export()}>Export Routing Ledger</button>
+          <button type="button" onClick={() => ledger.export()}><Download size={18} aria-hidden />Export Routing Ledger</button>
         </div>
         <p>Each scenario fills the form; nothing is pre-recorded. To see on-device Gemini Nano, use Chrome desktop with the Prompt API flag enabled (see README). Without it, the cloud path or the offline pack runs, and the ledger says which.</p>
       </div>
-      {SCENARIOS.map((s) => (
-        <div className="panel" key={s.id}>
-          <h2>{s.title}</h2>
-          <p className="muted">{s.what}</p>
-          <button className="primary" onClick={() => onLoad(s)}>Load scenario</button>
-        </div>
-      ))}
+      <div className="grid2">
+        {SCENARIOS.map((s) => {
+          const [I, tone] = LOOK[s.id as keyof typeof LOOK];
+          return (
+            <div className="panel solid" key={s.id} style={{ display: "flex", flexDirection: "column", marginBottom: 0 }}>
+              <span className={`ico ${tone}`} style={{ marginBottom: 14 }}><I size={26} strokeWidth={1.6} aria-hidden /></span>
+              <h2>{s.title}</h2>
+              <p className="muted" style={{ flex: 1 }}>{s.what}</p>
+              <button className="primary" onClick={() => onLoad(s)}>Load scenario</button>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ height: 16 }} />
       <div className="panel">
         <h2>Active Remote Config values</h2>
         <p className="small muted">Fetched from Firebase Remote Config with in-code defaults as fallback.</p>

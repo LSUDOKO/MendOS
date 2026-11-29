@@ -21,6 +21,7 @@ import type { SnapValues } from "./SnapForm";
 import { Finder } from "./Finder";
 import { CanDoAdvisor } from "./CanDoAdvisor";
 import { VerifyFix } from "./VerifyFix";
+import { OctagonAlert, Volume2 } from "lucide-react";
 
 /** Blend the model's hypotheses into the pack priors as soft evidence (never as a decision). */
 function withModelPrior(model: FaultModel, card: DiagnosisCard | null): FaultModel {
@@ -68,7 +69,7 @@ export function Diagnosis({ fb = null, nano = "unavailable", values, result, pac
           <p className="small">On-device samples agreed {Math.round((1 - result.uncertainty.score) * 100)}% (uncertainty {result.uncertainty.score}).</p>
         )}
         {pack && pack.reviewStatus !== "hand_checked" && (
-          <p className="notice small">Using your compiled pack "{pack.title}". {pack.disclaimer} {pack.sources.length ? `${pack.sources.length} sources.` : "No sources."}</p>
+          <p className="notice small">Repair pack: {pack.title}. {pack.disclaimer} {pack.sources.length ? `${pack.sources.length} sources.` : "No sources."}</p>
         )}
         {code && <p className="notice">Error <b>{code.code}</b>: {code.meaning}</p>}
         {card && (
@@ -88,6 +89,7 @@ export function Diagnosis({ fb = null, nano = "unavailable", values, result, pac
       {safety.locked ? (
         <>
           <div className="panel lock" role="alert">
+            <span className="ico blush" style={{ marginBottom: 12 }}><OctagonAlert size={28} color="#d1281e" aria-hidden /></span>
             <h2>Stop — call a qualified professional</h2>
             <p>{safety.reason}</p>
             {safety.emergency ? <p className="notice"><b>{safety.emergency}</b></p> : null}
@@ -104,9 +106,9 @@ export function Diagnosis({ fb = null, nano = "unavailable", values, result, pac
         <div className="panel">
           <h2>Next check</h2>
           {"phase" in state && typeof state.phase === "string" ? <p className="small muted">Checking layer: {state.phase}</p> : null}
-          <p style={{ fontSize: "1.15em" }}>{state.next.check.question} <button className="link" onClick={() => speak(state.next.check.question)} aria-label="Read aloud">🔊</button></p>
+          <p style={{ fontSize: "1.15em" }}>{state.next.check.question} <button className="link" onClick={() => speak(state.next.check.question)} aria-label="Read aloud"><Volume2 size={18} /></button></p>
           <p className="small muted">Chosen because it narrows the causes most for its effort (~{state.next.check.effortSec} s).</p>
-          <div className="row">
+          <div className="answers">
             {state.next.check.results.map((r) => (
               <button key={r} onClick={() => setObs([...obs, { checkId: state.next.check.id, result: r }])}>{r.replaceAll("_", " ")}</button>
             ))}
@@ -160,7 +162,8 @@ function Committed({ fb, nano, pack, faultId, sure, confirmations, symptomSummar
   return (
     <>
       <div className="panel">
-        <h2>{sure ? "Most likely:" : "Best guess (not certain):"} {fault.label}</h2>
+        <p className="muted" style={{ margin: 0 }}>{sure ? "Most likely:" : "Best guess (not certain):"}</p>
+        <h2 className="serif" style={{ fontSize: "2.1em" }}>{fault.label}</h2>
         {fault.healthy && <p>Your {pack.device.category} looks normal. The problem is probably elsewhere.</p>}
         {!sure && <p className="notice">MendOS could not narrow this down with confidence. If the steps below don't help, a repair café or technician can.</p>}
       </div>

@@ -2,6 +2,14 @@ import { useState } from "react";
 import { DEVICE_TYPES, type DeviceType } from "@mendos/shared-core";
 import { LedTapper, type LedReading } from "./LedTapper";
 import { ImageRedactor } from "./ImageRedactor";
+import { Wifi, WashingMachine, Monitor, Bike, Stethoscope } from "lucide-react";
+
+const QUICK = [
+  { d: "router", label: "Wi-Fi or internet", icon: Wifi, tone: "butter" },
+  { d: "washer", label: "Washing machine", icon: WashingMachine, tone: "mist" },
+  { d: "monitor", label: "Screen won't turn on", icon: Monitor, tone: "lime" },
+  { d: "bike", label: "Bike brakes or gears", icon: Bike, tone: "blush" },
+] as const;
 
 export type SnapValues = {
   device: DeviceType;
@@ -38,7 +46,13 @@ export function SnapForm({ initial, busy, onSubmit }: { initial?: Partial<SnapVa
       onSubmit={(e) => { e.preventDefault(); onSubmit(v); }}
       aria-label="Describe the problem"
     >
-      <h2>What's broken?</h2>
+      <div className="tiles" role="group" aria-label="Common problems">
+        {QUICK.map((q) => (
+          <button type="button" key={q.d} className="tile" aria-pressed={v.device === q.d} onClick={() => set({ device: q.d })}>
+            <span>{q.label}</span><span className={`ico ${q.tone}`}><q.icon size={26} strokeWidth={1.6} aria-hidden /></span>
+          </button>
+        ))}
+      </div>
       <div className="grid2">
         <div>
           <label htmlFor="device">Device</label>
@@ -100,7 +114,7 @@ export function SnapForm({ initial, busy, onSubmit }: { initial?: Partial<SnapVa
         </details>
       )}
       <button className="primary big" style={{ marginTop: 16 }} disabled={busy || (!v.symptom.trim() && !v.errorCode.trim() && !v.photo)}>
-        {busy ? "Diagnosing…" : "Diagnose"}
+        <Stethoscope size={20} aria-hidden />{busy ? "Diagnosing…" : "Diagnose"}
       </button>
     </form>
   );

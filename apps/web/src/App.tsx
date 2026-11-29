@@ -12,6 +12,9 @@ import { LedgerDrawer } from "./features/LedgerDrawer";
 import { Judges, type Scenario } from "./features/Judges";
 import { Vault } from "./features/Vault";
 import { logRepair } from "./data/repairs";
+import { Intro } from "./features/Intro";
+import { Mark, Wordmark } from "./ui/Logo";
+import { Wrench, Sparkles, Archive, ListTree, Type } from "lucide-react";
 
 const fb = initFirebase();
 
@@ -37,6 +40,8 @@ export default function App() {
   const [seed, setSeed] = useState<Partial<SnapValues> | undefined>();
   const [formKey, setFormKey] = useState(0);
   const [uid, setUid] = useState<string | null>(null);
+  const [intro, setIntro] = useState(() => localStorage.getItem("mendos.intro") !== "1");
+  const closeIntro = () => { localStorage.setItem("mendos.intro", "1"); setIntro(false); };
 
   const checkNano = useCallback(() => void onDeviceStatus().then(setNano), []);
   useEffect(() => {
@@ -90,17 +95,32 @@ export default function App() {
     location.hash = "#/";
   };
 
+  const go = (h: string) => (location.hash = h);
   return (
+    <div className="app">
+      <div className="aurora" aria-hidden><i /><i /><i /><i /></div>
+      {intro && <Intro onDone={closeIntro} />}
+      <nav className="rail" aria-label="Main">
+        <Mark size={40} />
+        <button className="navbtn hot" aria-current={hash === "#/" ? "page" : undefined} onClick={() => go("#/")} title="Repair" aria-label="Repair">
+          <Wrench size={22} aria-hidden /><span>Repair</span>
+        </button>
+        <button className="navbtn" aria-current={hash === "#/judges" ? "page" : undefined} onClick={() => go("#/judges")} title="Try a scenario" aria-label="Try a scenario">
+          <Sparkles size={22} aria-hidden /><span>Scenarios</span>
+        </button>
+        <button className="navbtn" aria-current={hash === "#/history" ? "page" : undefined} onClick={() => go("#/history")} title="History" aria-label="History">
+          <Archive size={22} aria-hidden /><span>History</span>
+        </button>
+        <div className="spacer" />
+        <button className="navbtn" onClick={() => setShowLedger(true)} title="How answers were made" aria-label="Routing Ledger">
+          <ListTree size={22} aria-hidden /><span>Ledger</span>
+        </button>
+        <button className="navbtn" aria-pressed={large} onClick={() => setLarge(!large)} title="Large text" aria-label="Large text">
+          <Type size={22} aria-hidden /><span>Text</span>
+        </button>
+      </nav>
     <div className="shell">
-      <header className="top">
-        <span className="brand">MendOS<small>offline-first repair co-pilot</small></span>
-        <nav aria-label="Main">
-          <button aria-current={hash === "#/" ? "page" : undefined} onClick={() => (location.hash = "#/")}>Repair</button>
-          <button aria-current={hash === "#/judges" ? "page" : undefined} onClick={() => (location.hash = "#/judges")}>Try a scenario</button>
-          <button aria-current={hash === "#/history" ? "page" : undefined} onClick={() => (location.hash = "#/history")}>History</button>
-          <button aria-pressed={large} onClick={() => setLarge(!large)}>Large text</button>
-        </nav>
-      </header>
+      <header className="topbar"><Wordmark /></header>
       <CapabilityBanner fb={fb} nano={nano} onNanoChange={checkNano} />
 
       {hash === "#/judges" ? (
@@ -109,6 +129,10 @@ export default function App() {
         <Vault fb={fb} uid={uid} />
       ) : (
         <main>
+          <div className="greet">
+            <h1>What needs fixing?</h1>
+            <p className="sub">MendOS works on your device, even when the Wi-Fi is the broken thing.</p>
+          </div>
           <SnapForm key={formKey} initial={seed} busy={busy} onSubmit={submit} />
           {values && result && (
             <Diagnosis key={JSON.stringify(result).length + values.symptom} fb={fb} nano={nano} values={values} result={result} pack={packFor(values.device, [...loadCustomPacks(), ...STARTER_PACKS])} onLogged={(o) => {
@@ -137,8 +161,9 @@ export default function App() {
           onSend={() => { const i = pending.input; setPending(null); void run(i); }}
         />
       )}
-      <button className="primary fab" onClick={() => setShowLedger(true)}>How answers were made</button>
+      <button className="glass fab" onClick={() => setShowLedger(true)}><ListTree size={18} aria-hidden />How answers were made</button>
       {showLedger && <LedgerDrawer onClose={() => setShowLedger(false)} />}
+    </div>
     </div>
   );
 }

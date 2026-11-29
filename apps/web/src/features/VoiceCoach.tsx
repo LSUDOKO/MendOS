@@ -106,7 +106,7 @@ export function VoiceCoach({ fb, stepText, faultLabel, symptomSummary, category 
       <button type="button" className={active ? "primary" : undefined} onClick={() => (active ? stop() : void start())}>
         {active ? (busy ? "Thinking…" : "Stop voice coach ●") : "Ask voice coach"}
       </button>
-      {active && !liveRef.current && <span className="small muted" aria-live="polite">{busy ? "Thinking…" : "Listening…"}</span>}
+      {active && !liveRef.current && <><div className="ring" aria-hidden /><span className="small muted" style={{ textAlign: "center" }} aria-live="polite">{busy ? "Thinking…" : "Listening…"}</span></>}
       {heard && <span className="small">You: “{heard}”</span>}
       {answer && (
         <span className="small" aria-live="polite">

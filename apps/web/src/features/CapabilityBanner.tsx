@@ -38,9 +38,9 @@ export function CapabilityBanner({ fb, nano, onNanoChange }: { fb: Fb | null; na
 
   const dot = (ok: boolean, warn = false) => <span className={`dot ${ok ? "ok" : warn ? "warn" : "bad"}`} aria-hidden />;
   return (
-    <div className="panel banner" role="status" aria-label="Device capabilities">
-      <span>{dot(online)}<b>{online ? "Online" : "Offline"}</b></span>
-      <span>
+    <div className="banner" role="status" aria-label="Device capabilities">
+      <span className="chip">{dot(online)}<b>{online ? "Online" : "Offline"}</b></span>
+      <span className="chip">
         {dot(nano === "available", nano !== "unavailable")}
         {NANO_TEXT[nano]}
         {nano === "downloadable" && fb && progress === null && (
@@ -48,8 +48,8 @@ export function CapabilityBanner({ fb, nano, onNanoChange }: { fb: Fb | null; na
         )}
         {progress !== null && ` ${Math.round(progress * 100)}%`}
       </span>
-      <span>{dot(appCheck === "ok", appCheck === "pending")}App Check: {appCheck}</span>
-      <span className="muted">
+      <span className="chip">{dot(appCheck === "ok", appCheck === "pending")}App Check: {appCheck}</span>
+      <span className="chip muted">
         {firebaseConfigured ? `Cloud model: ${rcValue("cloud_model_fast")}` : "Firebase not configured: offline packs only"}
         {rcValue("cloud_kill_switch") ? " · cloud kill switch ON" : ""}
       </span>

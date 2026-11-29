@@ -1,3 +1,4 @@
+import { Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isComplete, secondsLeft, start, status, transition, type FsmState, type Procedure, type DeviceType } from "@mendos/shared-core";
 import type { Fb } from "../firebase/init";
@@ -74,7 +75,7 @@ export function Steps({ proc, confirmations, fb = null, symptomSummary = "", cat
                 <div className="row" style={{ justifyContent: "space-between" }}>
                   <span><b>{i + 1}.</b> {s.text}</span>
                   <span className="row">
-                    <button className="link" onClick={() => speak(s.text)} aria-label={`Read step ${i + 1} aloud`}>🔊</button>
+                    <button className="link" onClick={() => speak(s.text)} aria-label={`Read step ${i + 1} aloud`}><Volume2 size={18} /></button>
                     {st === "ready" && <button onClick={() => apply({ type: "complete", stepId: s.id })}>Done</button>}
                     {st === "waiting" && <span className="muted">wait {secondsLeft(state, s, now)} s</span>}
                   </span>
