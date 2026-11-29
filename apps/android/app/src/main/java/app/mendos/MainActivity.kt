@@ -162,10 +162,11 @@ private fun App(packs: List<RepairPack>, speech: Speech) {
             Spacer(Modifier.width(10.dp))
             Text("MendOS", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
         }
-        Panel {
-            Text(if (online) "● Online" else "● Offline", color = if (online) Accent else Color(0xFF9A6A00), fontWeight = FontWeight.SemiBold)
-            Text("Gemini Nano (FirebaseAIOnDevice.checkStatus): $nano")
-            Text("Cloud model: ${Firebase.remoteConfig.getString("cloud_model_fast")}", color = Color.Gray, fontSize = 13.sp)
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip(if (online) "Online" else "Offline", dot = if (online) Accent else Color(0xFFE0A000))
+            Chip("Gemini Nano on this phone: $nano", dot = if (nano == "available") Accent else Color(0xFFE0A000), muted = true)
+            Chip("Cloud model: ${Firebase.remoteConfig.getString("cloud_model_fast")}", muted = true)
         }
 
         if (outcome == null) {
@@ -180,21 +181,21 @@ private fun App(packs: List<RepairPack>, speech: Speech) {
                             border = if (sel) androidx.compose.foundation.BorderStroke(1.5.dp, Mend.Ink) else null) {
                             Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(label, Modifier.weight(1f), fontSize = 15.sp, lineHeight = 18.sp)
-                                Tile(tones[(row * 2 + i) % tones.size], 36.dp) {}
+                                Tile(tones[(row * 2 + i) % tones.size], 40.dp) { DeviceGlyph(d.name) }
                             }
                         }
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            OutlinedTextField(symptom, { symptom = it }, Modifier.fillMaxWidth(), label = { Text("What is happening?") }, minLines = 3)
+            OutlinedTextField(symptom, { symptom = it }, Modifier.fillMaxWidth(), shape = FieldShape, colors = fieldColors(), label = { Text("What is happening?") }, minLines = 3)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(errorCode, { errorCode = it }, Modifier.weight(1f), label = { Text("Error code (optional)") },
+                OutlinedTextField(errorCode, { errorCode = it }, Modifier.weight(1f), shape = FieldShape, colors = fieldColors(), label = { Text("Error code (optional)") },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), singleLine = true)
                 Spacer(Modifier.width(8.dp))
                 OutlinedButton({ camera.launch(null) }) { Text("Scan code") }
             }
-            OutlinedTextField(goal, { goal = it }, Modifier.fillMaxWidth(), label = { Text("What do you want to do? (optional)") }, singleLine = true)
+            OutlinedTextField(goal, { goal = it }, Modifier.fillMaxWidth(), shape = FieldShape, colors = fieldColors(), label = { Text("What do you want to do? (optional)") }, singleLine = true)
             Button({ diagnose() }, Modifier.fillMaxWidth().height(56.dp), enabled = symptom.isNotBlank() && !busy) {
                 Text(if (busy) "Asking Gemini…" else "Diagnose", fontSize = 18.sp)
             }

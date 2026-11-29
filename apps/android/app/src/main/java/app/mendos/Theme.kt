@@ -120,3 +120,52 @@ fun Panel(modifier: Modifier = Modifier, color: Color = Mend.Card, content: @Com
 fun Tile(tone: Color, size: Dp = 44.dp, content: @Composable BoxScope.() -> Unit) {
     Box(Modifier.size(size).background(tone, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center, content = content)
 }
+
+val FieldShape = RoundedCornerShape(18.dp)
+
+@Composable
+fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = Color.White, unfocusedContainerColor = Color(0xD9FFFFFF),
+    focusedBorderColor = Mend.Ink, unfocusedBorderColor = Color(0xFFE1DDD6),
+    focusedLabelColor = Mend.Ink, unfocusedLabelColor = Mend.Stone, cursorColor = Mend.Ink,
+)
+
+/** Small white status pill, as in the web app's top row. */
+@Composable
+fun Chip(text: String, dot: Color? = null, muted: Boolean = false) {
+    Row(Modifier.background(Color(0xE6FFFFFF), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (dot != null) { Box(Modifier.size(8.dp).background(dot, RoundedCornerShape(50))); Spacer(Modifier.width(7.dp)) }
+        Text(text, fontSize = 13.sp, color = if (muted) Mend.Stone else Mend.Ink, fontWeight = if (dot != null && !muted) FontWeight.SemiBold else FontWeight.Normal)
+    }
+}
+
+/** Line icon for a device tile, drawn in code so no icon library is needed. */
+@Composable
+fun DeviceGlyph(kind: String, size: Dp = 20.dp) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        val st = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.09f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(Mend.Ink, Offset(x1 * w, y1 * w), Offset(x2 * w, y2 * w), st.width, androidx.compose.ui.graphics.StrokeCap.Round)
+        when (kind) {
+            "router" -> {
+                for ((i, r) in listOf(0.46f, 0.30f, 0.14f).withIndex()) drawArc(Mend.Ink, 225f, 90f, false, Offset((0.5f - r) * w, (0.82f - r) * w - i * 0f), Size(2 * r * w, 2 * r * w), style = st)
+                drawCircle(Mend.Ink, w * 0.06f, Offset(0.5f * w, 0.82f * w))
+            }
+            "washer" -> {
+                drawRoundRect(Mend.Ink, Offset(0.14f * w, 0.08f * w), Size(0.72f * w, 0.84f * w), CornerRadius(0.12f * w), style = st)
+                drawCircle(Mend.Ink, 0.2f * w, Offset(0.5f * w, 0.58f * w), style = st)
+                drawCircle(Mend.Ink, 0.035f * w, Offset(0.3f * w, 0.24f * w))
+            }
+            "monitor" -> {
+                drawRoundRect(Mend.Ink, Offset(0.08f * w, 0.14f * w), Size(0.84f * w, 0.56f * w), CornerRadius(0.08f * w), style = st)
+                line(0.5f, 0.70f, 0.5f, 0.88f); line(0.32f, 0.88f, 0.68f, 0.88f)
+            }
+            "bike" -> {
+                drawCircle(Mend.Ink, 0.17f * w, Offset(0.22f * w, 0.66f * w), style = st)
+                drawCircle(Mend.Ink, 0.17f * w, Offset(0.78f * w, 0.66f * w), style = st)
+                line(0.22f, 0.66f, 0.42f, 0.36f); line(0.42f, 0.36f, 0.66f, 0.36f); line(0.66f, 0.36f, 0.78f, 0.66f); line(0.42f, 0.36f, 0.52f, 0.66f); line(0.22f, 0.66f, 0.52f, 0.66f); line(0.34f, 0.28f, 0.46f, 0.28f)
+            }
+            else -> { line(0.5f, 0.2f, 0.5f, 0.8f); line(0.2f, 0.5f, 0.8f, 0.5f) }
+        }
+    }
+}
