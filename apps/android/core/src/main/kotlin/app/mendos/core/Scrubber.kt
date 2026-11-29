@@ -34,7 +34,7 @@ private val RULES = listOf(
     Rule(EMAIL, gi("""\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b""")),
     Rule(IP, jsRegex("""\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b"""), numbered = true),
     Rule(IP, gi("""\b(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}\b"""), numbered = true),
-    Rule(PHONE, jsRegex("""(?<![\w.])\+?\d[\d\s().-]{7,}\d(?![\w.])""")),
+    Rule(PHONE, jsRegex("""(?<![\w./-])\+?\d[\d\s().-]{7,}\d(?![\w.])""")),
 )
 
 private val MASK = jsRegex("""^\[[A-Z_]+(?:_\d+)?\]$""")

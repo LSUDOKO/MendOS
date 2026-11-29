@@ -499,6 +499,14 @@
   {
    "text": "Takes 30 seconds to boot",
    "mustKeep": "30 seconds"
+  },
+  {
+   "text": "Read https://www.lg.com/us/support/help-library/lg-washer-oe-error-code-CT10000018-1431475185493",
+   "mustKeep": "CT10000018-1431475185493"
+  },
+  {
+   "text": "Dishwasher model DW-80123456 shows E15",
+   "mustKeep": "DW-80123456"
   }
  ]
 }

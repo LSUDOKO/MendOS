@@ -39,7 +39,7 @@ const RULES: Rule[] = [
   { kind: "EMAIL", re: /\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/gi },
   { kind: "IP", re: /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, numbered: true },
   { kind: "IP", re: /\b(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}\b/gi, numbered: true },
-  { kind: "PHONE", re: /(?<![\w.])\+?\d[\d\s().-]{7,}\d(?![\w.])/g },
+  { kind: "PHONE", re: /(?<![\w./-])\+?\d[\d\s().-]{7,}\d(?![\w.])/g },
 ];
 
 const isMask = (s: string) => /^\[[A-Z_]+(?:_\d+)?\]$/.test(s);
