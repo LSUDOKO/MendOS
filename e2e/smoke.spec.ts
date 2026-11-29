@@ -36,6 +36,17 @@ test("privacy: Trust Receipt masks the Wi-Fi key and MAC", async ({ page }) => {
   expect(sent).toContain("[WIFI_KEY]");
 });
 
+test("LED tapper: tapping the pad gives a reading and does not submit the form", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Wi-Fi or internet/ }).click();
+  await page.locator("textarea").first().fill("The internet light keeps blinking.");
+  await page.getByText("Blinking light? Tap the rhythm").click();
+  const pad = page.getByRole("button", { name: "Tap along with the LED" });
+  for (let i = 0; i < 10; i++) { await pad.click(); await page.waitForTimeout(230); }
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText(/No reading yet/)).toHaveCount(0, { timeout: 6000 });
+});
+
 test("cloud path: real Firebase AI Logic call records IN_CLOUD", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

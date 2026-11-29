@@ -42,7 +42,7 @@ export function LedTapper({ onChange }: { onChange: (r: LedReading) => void }) {
       <label htmlFor="led-color">LED colour</label>
       <div className="row" role="radiogroup" aria-label="LED colour" id="led-color">
         {COLORS.map((c) => (
-          <button key={c} role="radio" aria-checked={color === c} aria-current={color === c ? "page" : undefined} onClick={() => setColor(c)}>
+          <button type="button" key={c} role="radio" aria-checked={color === c} aria-current={color === c ? "page" : undefined} onClick={() => setColor(c)}>
             {c}
           </button>
         ))}
@@ -51,6 +51,7 @@ export function LedTapper({ onChange }: { onChange: (r: LedReading) => void }) {
         Tap the pad (or press Space) each time the light flashes, for about 4 seconds. Hold for a solid light.
       </p>
       <button
+        type="button"
         className={`tapper ${flash ? "flash" : ""}`}
         onPointerDown={() => { holdStart.current = performance.now(); }}
         onPointerUp={() => {
@@ -67,7 +68,7 @@ export function LedTapper({ onChange }: { onChange: (r: LedReading) => void }) {
         <span aria-live="polite">
           {result ? <b>{color} · {LABEL[result.cadence]}{result.hz ? ` (~${result.hz} Hz)` : ""}</b> : <span className="muted">No reading yet</span>}
         </span>
-        <button className="link" onClick={() => { finish(); }}>Light is off</button>
+        <button type="button" className="link" onClick={() => { finish(); }}>Light is off</button>
       </div>
     </div>
   );
