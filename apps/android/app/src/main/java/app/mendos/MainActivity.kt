@@ -40,13 +40,13 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
-private val Accent = Color(0xFF1F6F5C)
+private val Accent = Mend.Ok
 private val BadgeColors = mapOf(
-    "ON_DEVICE" to Accent, "IN_CLOUD" to Color(0xFF2D5EA8), "OFFLINE_PACK" to Color(0xFF6B4FA0), "DETERMINISTIC" to Color(0xFF5C6660),
+    "ON_DEVICE" to Mend.Lime, "IN_CLOUD" to Mend.Mist, "OFFLINE_PACK" to Mend.Lilac, "DETERMINISTIC" to Mend.Paper2,
 )
 private val DEVICES = listOf(
-    DeviceType.router to "Wi-Fi router", DeviceType.washer to "Washer", DeviceType.monitor to "Monitor",
-    DeviceType.bike to "Bike brakes/gears", DeviceType.other to "Other",
+    DeviceType.router to "Wi-Fi or internet", DeviceType.washer to "Washing machine", DeviceType.monitor to "Screen won't turn on",
+    DeviceType.bike to "Bike brakes or gears", DeviceType.other to "Something else",
 )
 
 class MainActivity : ComponentActivity() {
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         val packs = assets.list("").orEmpty().filter { it.endsWith(".json") }
             .map { parsePack(assets.open(it).bufferedReader().readText()) }
         val speech = Speech(this)
-        setContent { MaterialTheme(colorScheme = lightColorScheme(primary = Accent)) { Surface { App(packs, speech) } } }
+        setContent { MendTheme { Box(Modifier.fillMaxSize()) { Aurora(); App(packs, speech) } } }
     }
 }
 
@@ -156,22 +156,36 @@ private fun App(packs: List<RepairPack>, speech: Speech) {
         }
     }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("MendOS", fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.semantics { heading() })
-            Spacer(Modifier.width(8.dp))
-            Text("offline-first repair co-pilot", color = Color.Gray)
+            Mark(30.dp)
+            Spacer(Modifier.width(10.dp))
+            Text("MendOS", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
         }
-        Card { Column(Modifier.padding(12.dp)) {
-            Text(if (online) "● Online" else "● Offline", color = if (online) Accent else Color(0xFF9A5B00))
+        Panel {
+            Text(if (online) "● Online" else "● Offline", color = if (online) Accent else Color(0xFF9A6A00), fontWeight = FontWeight.SemiBold)
             Text("Gemini Nano (FirebaseAIOnDevice.checkStatus): $nano")
             Text("Cloud model: ${Firebase.remoteConfig.getString("cloud_model_fast")}", color = Color.Gray, fontSize = 13.sp)
-        } }
+        }
 
         if (outcome == null) {
-            Text("What's broken?", fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.semantics { heading() })
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DEVICES.forEach { (d, label) -> FilterChip(device == d, { device = d }, { Text(label) }) }
+            Text("What needs fixing?", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            Text("MendOS works on your phone, even when the Wi-Fi is the broken thing.", style = MaterialTheme.typography.titleLarge, color = Mend.Stone)
+            val tones = listOf(Mend.Butter, Mend.Mist, Mend.Lime, Mend.Blush, Mend.Lilac)
+            DEVICES.chunked(2).forEachIndexed { row, pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEachIndexed { i, (d, label) ->
+                        val sel = device == d
+                        Surface({ device = d }, Modifier.weight(1f).height(76.dp), shape = RoundedCornerShape(20.dp), color = Color.White,
+                            border = if (sel) androidx.compose.foundation.BorderStroke(1.5.dp, Mend.Ink) else null) {
+                            Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(label, Modifier.weight(1f), fontSize = 15.sp, lineHeight = 18.sp)
+                                Tile(tones[(row * 2 + i) % tones.size], 36.dp) {}
+                            }
+                        }
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
             }
             OutlinedTextField(symptom, { symptom = it }, Modifier.fillMaxWidth(), label = { Text("What is happening?") }, minLines = 3)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -194,14 +208,14 @@ private fun App(packs: List<RepairPack>, speech: Speech) {
 
         TextButton({ showLedger = !showLedger }) { Text(if (showLedger) "Hide how answers were made" else "How answers were made (${Ledger.entries.size})") }
         if (showLedger) Ledger.entries.forEach { e ->
-            Card { Column(Modifier.padding(10.dp)) {
+            Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) { Badge(e.source); Spacer(Modifier.width(8.dp)); Text("${e.feature} · ${e.route}${e.requestedMode?.let { " · $it" } ?: ""}", fontSize = 13.sp) }
                 Text(e.reason, fontSize = 13.sp)
                 Text("sent ${e.bytesSent} B · ${e.latencyMs} ms${e.model?.let { " · $it" } ?: ""}${e.schemaValid?.let { if (it) " · schema valid" else "" } ?: ""}", color = Color.Gray, fontSize = 12.sp)
-            } }
+            }
         }
 
-        Text("Repair history", fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        Text("Repair history", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         if (history.isEmpty()) Text("No repairs logged yet.", color = Color.Gray)
         history.take(10).forEach { Text("${it.label} · ${it.category} · ${it.outcome.replace('_', ' ')} · ${it.platform} · ${if (it.synced) "synced" else "pending sync"}", fontSize = 14.sp) }
         Text("MendOS gives general guidance for low-risk repairs. It is not a substitute for a qualified technician.", color = Color.Gray, fontSize = 12.sp)
@@ -229,7 +243,7 @@ private var pendingRoute: Route? = null
 @Composable
 private fun Badge(source: String) {
     val label = when (source) { "ON_DEVICE" -> "ON-DEVICE · Nano"; "IN_CLOUD" -> "CLOUD · Gemini"; "OFFLINE_PACK" -> "OFFLINE PACK"; else -> "RULES" }
-    Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+    Text(label, color = Mend.Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
         modifier = Modifier.background(BadgeColors[source] ?: Color.Gray, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
 }
 
@@ -255,22 +269,22 @@ private fun Result(form: Form, outcome: Outcome, pack: RepairPack?, speech: Spee
     val label = { id: String -> pack?.faultModel?.faults?.firstOrNull { it.id == id }?.label ?: id }
     val code = pack?.let { p -> form.errorCode.takeIf { it.isNotBlank() }?.let { lookupErrorCode(p, it) } }
 
-    Card { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(card?.symptomSummary ?: "Diagnosis from the offline repair pack", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(card?.symptomSummary ?: "Diagnosis from the offline repair pack", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             Badge(outcome.source)
         }
         Text(outcome.reason, color = Color.Gray, fontSize = 13.sp)
         code?.let { Text("Error ${it.code}: ${it.meaning}", fontWeight = FontWeight.Medium) }
         card?.hypotheses?.forEach { h ->
             Text(label(h.faultId), fontSize = 14.sp)
-            LinearProgressIndicator(progress = { h.probability.toFloat() }, Modifier.fillMaxWidth())
+            LinearProgressIndicator(progress = { h.probability.toFloat() }, Modifier.fillMaxWidth().height(8.dp), color = Mend.Ink, trackColor = Color(0x12000000), strokeCap = androidx.compose.ui.graphics.StrokeCap.Round, gapSize = 0.dp, drawStopIndicator = {})
         }
-    } }
+    }
 
     when {
-        safety is SafetyDecision.Locked -> Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFDECEA))) {
-            Column(Modifier.padding(12.dp)) {
+        safety is SafetyDecision.Locked -> Panel(color = Color(0xFFFFE6E4)) {
+            Column {
                 Text("Stop — call a qualified professional", color = Color(0xFFA3241A), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text(safety.reason)
                 safety.emergency?.let { Text(it, fontWeight = FontWeight.Bold) }
@@ -278,8 +292,8 @@ private fun Result(form: Form, outcome: Outcome, pack: RepairPack?, speech: Spee
             }
         }
         pack == null || model == null -> Text("No repair pack for this device yet.")
-        state is NbcState.Ask -> Card { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Next check", fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        state is NbcState.Ask -> Panel {
+            Text("Next check", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             Text(state.next.check.question, fontSize = 17.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ speech.say(state.next.check.question) }) { Text("Read aloud") }
@@ -288,7 +302,7 @@ private fun Result(form: Form, outcome: Outcome, pack: RepairPack?, speech: Spee
                 state.next.check.results.forEach { r -> Button({ obs = obs + Observation(state.next.check.id, r) }) { Text(r.replace('_', ' ')) } }
             }
             Text("Still possible: " + state.remaining.take(3).joinToString { "${label(it.faultId)} ${(it.probability * 100).toInt()}%" }, color = Color.Gray, fontSize = 13.sp)
-        } }
+        }
         else -> {
             val top = when (state) { is NbcState.Commit -> state.faultId; is NbcState.Exhausted -> state.remaining.first().faultId; else -> null }!!
             Steps(top, label(top), pack, safety as SafetyDecision.Unlocked, speech, onLogged)
@@ -304,20 +318,21 @@ private fun Steps(faultId: String, faultLabel: String, pack: RepairPack, safety:
     var logged by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(500) } }
 
-    Card { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Most likely: $faultLabel", fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.semantics { heading() })
-        if (proc == null || fsm == null) { Text("No guided steps for this cause; a repair café or professional can help."); return@Column }
+    Panel {
+        Text("Most likely:", color = Mend.Stone)
+        Text(faultLabel, fontFamily = SerifFamily, fontSize = 30.sp, lineHeight = 32.sp, modifier = Modifier.semantics { heading() })
+        if (proc == null || fsm == null) { Text("No guided steps for this cause; a repair café or professional can help."); return@Panel }
         val s = fsm!!
         if (!s.confirmationsAccepted) {
             Text("Before you start:", fontWeight = FontWeight.Medium)
             safety.confirmations.forEach { Text("• $it") }
             Button({ fsm = transition(proc, s, Transition.AcceptConfirmations, now).state }) { Text("I have done these — show the steps") }
-            return@Column
+            return@Panel
         }
         Text(proc.title, fontWeight = FontWeight.Medium)
         proc.steps.forEachIndexed { i, step ->
             val st = status(proc, s, step, now)
-            Column(Modifier.fillMaxWidth().background(if (st == StepStatus.ready) Color(0xFFE6F2EE) else Color.Transparent, RoundedCornerShape(8.dp)).padding(8.dp)) {
+            Column(Modifier.fillMaxWidth().background(if (st == StepStatus.ready) Color.White else Color.Transparent, RoundedCornerShape(16.dp)).padding(8.dp)) {
                 Text("${i + 1}. ${step.text}", color = if (st == StepStatus.done) Color.Gray else Color.Unspecified)
                 when (st) {
                     StepStatus.ready -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -345,5 +360,5 @@ private fun Steps(faultId: String, faultLabel: String, pack: RepairPack, safety:
                 }
             }
         }
-    } }
+    }
 }
