@@ -106,9 +106,13 @@ private fun App(packs: List<RepairPack>, speech: Speech) {
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
         if (bmp != null) scope.launch {
             val known = pack?.errorCodes?.map { it.code }?.toSet().orEmpty()
-            Ocr.read(bmp, known)?.let { errorCode = it }
+            val code = runCatching { Ocr.read(bmp, known) }
+                .onFailure { android.util.Log.w("MendOS.Ocr", "OCR failed: ${it.message}") }.getOrNull()
+            code?.let { errorCode = it }
+            val reason = if (code != null) "Error code $code read on this phone with ML Kit; the photo never left the device."
+                else "No error code found in the photo (ML Kit on this phone); the photo never left the device."
             Ledger.record(LedgerEntry(System.currentTimeMillis(), "ocr", "deterministic", null, "DETERMINISTIC",
-                "Error code read on this phone with ML Kit; the photo never left the device.", bmp.byteCount, 0, 0, null, null))
+                reason, bmp.byteCount, 0, 0, null, null))
         }
     }
 
