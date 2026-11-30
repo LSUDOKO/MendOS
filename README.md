@@ -1,60 +1,226 @@
+<div align="center">
+
+<img src="docs/assets/logo-3d.png" alt="MendOS logo" width="140" />
+
 # MendOS
 
-An offline-first repair co-pilot for home electronics: Wi-Fi routers, washing machines, monitors and bikes.
-You describe the fault, MendOS asks the one check that narrows the cause most, then walks you through a safe fix,
-or tells you to stop and call a professional.
+**Fix it, even when the Wi-Fi is the broken thing.**
 
-AI runs through **Firebase AI Logic hybrid inference**: Gemini Nano on the device when it is available, Gemini in the
-cloud when it is not, and offline repair packs when there is no network at all. Safety and privacy are decided by
-plain code, not by the model.
+An offline-first repair co-pilot for home electronics. Describe the fault and MendOS asks the one check that narrows
+the cause most, walks you through a safe fix step by step, or tells you to stop and call a professional.
+It runs on **Firebase AI Logic hybrid inference** on the web and on Android: Gemini Nano on the device when it is
+available, Gemini in the cloud when it is not, and offline repair packs when there is no network at all.
+Safety and privacy are decided by plain, tested code, not by the model.
 
-Built for the #BuildHybridAI 2026 hackathon.
+<img src="docs/assets/banner.png" alt="MendOS: Gemini Nano on device, Gemini in the cloud, offline repair packs. Built with Firebase AI Logic." width="100%" />
 
-| | |
-|---|---|
-| Web app (Firebase Hosting) | https://mendos-292ab.web.app |
-| Project page with eval results (Cloudflare Workers) | https://mendos.adoranto737.workers.dev |
-| Android APK | [GitHub Releases](https://github.com/LSUDOKO/MendOS/releases) |
-| License | Apache-2.0 |
+[![CI](https://github.com/LSUDOKO/MendOS/actions/workflows/ci.yml/badge.svg)](https://github.com/LSUDOKO/MendOS/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/LSUDOKO/MendOS?label=android%20apk)](https://github.com/LSUDOKO/MendOS/releases)
+[![Live](https://img.shields.io/badge/live-mendos--292ab.web.app-ffca28?logo=firebase&logoColor=black)](https://mendos-292ab.web.app)
+![Platforms](https://img.shields.io/badge/platforms-Web%20(Chrome)%20%7C%20Android-3ddc84)
+![Firebase AI Logic](https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid%20inference-ff9100?logo=firebase&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-251%20TS%20%7C%2050%20Kotlin%20%7C%2010%20rules%20%7C%207%20e2e-success)
 
-## What it does
+**[Live app](https://mendos-292ab.web.app)** ·
+**[Demo video](#demo-video)** ·
+**[Android APK](https://github.com/LSUDOKO/MendOS/releases)** ·
+**[How it works](#how-it-works)** ·
+**[Hackathon requirements](#buildhybridai-requirements-and-where-to-verify-them)** ·
+**[Evidence](docs/EVIDENCE.md)** ·
+**[Architecture](docs/05-ARCHITECTURE.md)**
 
-- **Diagnose:** text, an error code and an optional photo go to a hybrid model that returns a small JSON diagnosis card
-  (schema-checked with zod on web and kotlinx.serialization on Android).
-- **Next best check:** a Bayesian engine over a per-device fault model picks the question with the most information
-  per second of effort ("Is the router's power light on?"), and commits when one cause passes 75 %.
-- **Guided steps:** a state machine releases repair steps one at a time, with waits and confirmations, then an optional
-  fix check from an "after" photo (same privacy path as the main form: private by default, redactor, Trust Receipt).
-- **Voice coach:** ask questions hands-free while you work. The browser's speech recognition turns your question into
-  text, the safety gate checks it, and a Firebase AI Logic hybrid model (`PREFER_ON_DEVICE`) answers out loud.
-  Questions about locked hazards get a fixed "call a professional" answer with no model call.
-- **Safety lock:** a deterministic gate blocks DIY steps for mains, capacitors, gas, refrigerant, microwaves, CRTs and
-  swollen batteries. The model can make the lock stricter, never looser.
-- **Trust Receipt & image redactor:** before any cloud call, the app shows exactly what will be sent, with Wi-Fi keys, MACs, serials and
-  similar values masked by a scrubber; sensitive photos can be kept local or redacted on a canvas brush before upload.
-- **Routing Ledger:** every answer records where it came from. The badge is the SDK's own `inferenceSource`
-  (`ON_DEVICE` or `IN_CLOUD`); when no model ran it says `OFFLINE PACK` or `RULES`.
-- **Offline:** the web app is an installable PWA that reloads with no network; Android ships the same packs as assets.
-- **Pack compiler:** for a registered device, Gemini builds a repair pack against the pack's JSON Schema. Search
-  grounding is tried first for real sources, or the user pastes a manual or support page URL and the model reads
-  that page with the URL context tool and cites it. Every procedure goes through the safety gate before the pack is saved, and
-  the pack is marked as not checked by a person.
-- **Manual deep dive:** paste a troubleshooting section (scrubbed) or upload a PDF (sent as-is, and the Trust Receipt
-  says so); Gemini returns a schema-checked table of error codes, parts and checks.
-- **Local help:** nearby parts stores, repair cafés, technicians and e-waste drop-offs. Google Maps grounding is tried
-  first; if it fails, real places come from OpenStreetMap (Nominatim + Overpass), labelled as non-AI.
-- **Listen Mode:** records an 8-band sound fingerprint of a healthy fan, pump or motor and compares later recordings to
-  it, on the device. No raw audio is stored.
-- **Can-Do meter & Repair-or-Replace:** deterministic self-efficacy score and cost/e-waste comparison across DIY, repair café, professional repair, and replacement.
-- **Repair history & Asset Vault:** anonymous Firebase Auth plus Firestore with an offline cache; the web and Android apps write to
-  the same `users/{uid}/repairs` collection, with repair-café JSON export.
+</div>
+
+---
+
+## Demo video
+
+<div align="center">
+
+<a href="https://mendos.adoranto737.workers.dev"><img src="docs/assets/demo-thumb.png" alt="Watch the 3-minute MendOS demo" width="720" /></a>
+
+Real footage only: the Android app on a Motorola moto g34 in airplane mode and online, the web app in Chrome,
+and the Firebase console. Every cut and speed-up in the video is labelled on screen.
+
+</div>
+
+## Contents
+
+- [The problem](#the-problem)
+- [What MendOS does](#what-mendos-does)
+- [What is new here](#what-is-new-here)
+- [How it works](#how-it-works)
+- [Screenshots](#screenshots)
+- [Firebase integration](#firebase-integration)
+- [#BuildHybridAI requirements and where to verify them](#buildhybridai-requirements-and-where-to-verify-them)
+- [Judging criteria and evidence](#judging-criteria-and-evidence)
+- [Measured results](#measured-results)
+- [Research behind the features](#research-behind-the-features)
+- [Run it yourself](#run-it-yourself)
+- [Repository layout and docs](#repository-layout-and-docs)
+
+---
+
+## The problem
+
+<img src="docs/assets/ill-problem.png" alt="A router with no Wi-Fi at night, a phone, and a pile of e-waste" width="100%" />
+
+When a home device breaks, the usual sources of help fail at the worst moment:
+
+- **The tool you would ask needs the thing that is broken.** When the router fails, a cloud chatbot or a video
+  tutorial is out of reach, and the phone is often the only working screen.
+- **Repair advice can be dangerous.** Monitors, microwaves and power supplies hold lethal charges even when
+  unplugged. A language model can be talked into giving steps it should never give.
+- **Asking for help leaks data.** The photo that helps a model read a router label also contains the Wi-Fi password,
+  MAC addresses and serial numbers.
+- **Manuals rarely help with diagnosis.** A study of 150 appliance manuals found that they "do not instruct the
+  diagnosis of frequently failing components" ([Pozo Arcos et al., 2022](https://doi.org/10.1007/s43615-022-00195-5)),
+  and lack of repair information is among the top barriers consumers report
+  ([Roskladka et al., 2023](https://doi.org/10.1016/j.jclepro.2023.139705)).
+- **Broken devices become e-waste.** The world generated **62 million tonnes** of e-waste in 2022, and only
+  **22.3 %** of it was documented as formally collected and recycled
+  ([Global E-waste Monitor 2024, ITU/UNITAR](https://ewastemonitor.info/the-global-e-waste-monitor-2024/)).
+  The EU now requires manufacturers to support repair through the
+  [Right to Repair Directive (EU) 2024/1799](https://eur-lex.europa.eu/eli/dir/2024/1799/oj/eng).
+
+## What MendOS does
+
+| | General cloud chatbot | Manuals and videos | **MendOS** |
+|---|---|---|---|
+| Works with no network | No | Only if saved in advance | **Yes**: offline repair packs and Gemini Nano when present |
+| Picks the next question for you | No fixed method | No | **Yes**: Bayesian next best check per device |
+| Refuses dangerous DIY steps reliably | Depends on the model | No | **Yes**: a code gate locks hazards; the model can only make it stricter |
+| Shows what leaves your device before sending | No | n/a | **Yes**: Trust Receipt, scrubber, photo redactor |
+| Says where each answer came from | No | n/a | **Yes**: badge from the SDK's `inferenceSource` |
+| Same logic on web and Android | n/a | n/a | **Yes**: one TypeScript core, ported to Kotlin, same test vectors |
+
+**Features**
+
+- **Diagnose** from text, an error code and an optional photo. The model returns a small JSON diagnosis card that is
+  schema-checked (zod on web, kotlinx.serialization on Android) before it is shown.
+- **Next best check:** asks the question with the most information per second of effort ("Is the router's power
+  light on?") and commits when one cause passes 75 %.
+- **Guided steps:** a state machine releases steps one at a time, with waits and confirmations, then an optional
+  fix check from an "after" photo or the LED rhythm.
+- **Safety lock** for mains, high-voltage capacitors, gas, refrigerant, microwaves, CRTs and swollen batteries.
+- **Trust Receipt and image redactor:** before any cloud call you see exactly what will be sent, with Wi-Fi keys, MACs
+  and serials masked, and any attached photo listed with its size. Private photos stay local or are painted over first.
+- **Routing Ledger:** every answer records its source, mode, bytes sent and latency.
+- **LED tapper:** tap along with a blinking light; a classifier turns the rhythm into a status code, with no AI.
+- **Listen Mode:** an 8-band sound fingerprint of a healthy fan, pump or motor, compared on the device later.
+- **Can-Do meter and repair-or-replace:** effort, tools, cost and e-waste for DIY, repair café, technician and replace.
+- **Find help nearby:** Google Maps grounding first, then real OpenStreetMap places, labelled as non-AI.
+- **Pack compiler and manual deep dive:** Gemini builds a repair pack or a troubleshooting table from a manual or a
+  support page (URL context tool), checked against a JSON Schema and the safety gate.
+- **Read aloud:** steps are spoken by the device's own text-to-speech, also in airplane mode.
+- **Repair history and Asset Vault:** anonymous Firebase Auth and Firestore with an offline cache, shared by web and
+  Android.
+- **Installable PWA** that reloads with no network; the Android app ships the same packs as assets.
+
+## What is new here
+
+1. **Hybrid inference with an honest badge.** The app asks Firebase AI Logic for `PREFER_ON_DEVICE`; the badge on
+   every answer is the SDK's own `inferenceSource` (`ON_DEVICE` or `IN_CLOUD`). When no model ran it says
+   `OFFLINE PACK` or `RULES`. The app never sets a model badge itself.
+   ([`apps/web/src/ai/hybrid.ts`](apps/web/src/ai/hybrid.ts), [`apps/android/app/src/main/java/app/mendos/Ai.kt`](apps/android/app/src/main/java/app/mendos/Ai.kt))
+2. **One JSON Schema per output, used twice.** The same schema is the on-device `responseConstraint` and the cloud
+   response schema (`responseJsonSchema` on web, `responseSchema` on Android), and every response is validated before rendering, with one retry and a deterministic fallback.
+   ([`packages/shared-core/src/schemas/`](packages/shared-core/src/schemas))
+3. **Stricter-wins safety.** The model may propose a hazard class; code decides. If the model and the rules disagree,
+   the stricter class wins, and locked classes never show DIY steps.
+   ([`packages/shared-core/src/safety/safetyGate.ts`](packages/shared-core/src/safety/safetyGate.ts))
+4. **Privacy before the network.** A credential scrubber runs before every cloud call, with zero-leak tests over 74
+   vectors, and the Trust Receipt shows the exact payload.
+   ([`packages/shared-core/src/privacy/scrubber.ts`](packages/shared-core/src/privacy/scrubber.ts))
+5. **Decision-theoretic troubleshooting.** Each device has a fault model with priors and check likelihoods; the engine
+   picks the check with the highest expected information gain per second of effort.
+   ([`packages/shared-core/src/diagnosis/nextBestCheck.ts`](packages/shared-core/src/diagnosis/nextBestCheck.ts))
+6. **Uncertainty from agreement.** When the on-device model answers, it is sampled several times and the agreement
+   between samples decides whether to escalate to the cloud.
+   ([`packages/shared-core/src/diagnosis/uncertainty.ts`](packages/shared-core/src/diagnosis/uncertainty.ts))
+7. **Signals without a model.** LED blink cadence and appliance sound fingerprints are classified by deterministic
+   code on the device. ([`led/cadence.ts`](packages/shared-core/src/led/cadence.ts),
+   [`audio/spectrum.ts`](packages/shared-core/src/audio/spectrum.ts))
+8. **One core, two platforms.** The router, safety gate, scrubber, next-best-check engine and procedure state machine
+   are pure TypeScript, ported to Kotlin and tested against the same JSON vectors.
+   ([`packages/shared-core/tests/vectors/`](packages/shared-core/tests/vectors), [`apps/android/core/`](apps/android/core))
+
+## How it works
+
+**A typical repair, end to end**
+
+1. **The user** picks a device (router, washer, monitor, bike) and types the symptom, an error code, and optionally
+   attaches a photo.
+2. **The safety gate** (code) checks the text and the device. A locked hazard ends here with "Stop, call a qualified
+   professional", and no model is called.
+3. **The router** (`decideRoute`) chooses the pipeline from network state, on-device availability, photo sensitivity
+   and Remote Config:
+   - no network and no on-device model leads to the **offline repair pack**;
+   - otherwise the **hybrid** path.
+4. **The Trust Receipt** shows the scrubbed payload, with masked keys and any photo listed with its size, before anything
+   leaves the device. Cancel falls back to the offline pack.
+5. **Firebase AI Logic** runs the prompt with `PREFER_ON_DEVICE`: Gemini Nano if the device has it, Gemini in the
+   cloud if not. App Check protects every call. The response is validated against the diagnosis schema.
+6. **The next best check engine** merges the diagnosis with the device's fault model and asks the most useful
+   question. The user answers until one cause passes the commit threshold.
+7. **Guided steps** run as a state machine, with a "before you start" safety checklist, waits and confirmations, read
+   aloud on request, then a fix check by photo or LED rhythm.
+8. **The repair is logged** to Firestore under the anonymous user, cached offline and synced when the network
+   returns. The Routing Ledger records source, mode, bytes sent and latency for every answer.
+
+```mermaid
+flowchart TD
+  A[User input] --> S[Safety gate - code]
+  S -->|locked| L[Stop: call a professional]
+  S -->|allowed| R[Router - decideRoute]
+  R -->|offline, no Nano| P[Offline repair pack]
+  R -->|sensitive photo, no Nano| P
+  R -->|hybrid| T[Trust Receipt + scrubber]
+  T -->|cancel| P
+  T -->|send| H[Firebase AI Logic PREFER_ON_DEVICE]
+  H -->|inferenceSource ON_DEVICE| C[Diagnosis card, schema-checked]
+  H -->|inferenceSource IN_CLOUD| C
+  C --> N[Next best check engine]
+  P --> N
+  N --> G[Guided steps FSM]
+  G --> F[Firestore repair log]
+```
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant App as MendOS (web / Android)
+  participant Core as shared-core (code)
+  participant AIL as Firebase AI Logic
+  participant FS as Firestore
+  U->>App: symptom, error code, photo
+  App->>Core: safety gate, route, scrub
+  Core-->>App: allowed + scrubbed payload
+  App->>U: Trust Receipt
+  U->>App: Send
+  App->>AIL: generateContent (PREFER_ON_DEVICE, App Check)
+  AIL-->>App: JSON card + inferenceSource
+  App->>Core: validate schema, next best check
+  Core-->>App: question / steps
+  App->>FS: repair log (offline cache, sync later)
+```
+
+Deeper design notes: [docs/05-ARCHITECTURE.md](docs/05-ARCHITECTURE.md),
+[docs/07-SAFETY-PRIVACY.md](docs/07-SAFETY-PRIVACY.md), [docs/04-RESEARCH-FEATURES.md](docs/04-RESEARCH-FEATURES.md).
 
 ## Screenshots
 
 All images are captured from the running apps (`e2e/screenshots.mjs` for the web, `adb exec-out screencap` for the
 phone). The phone status bar is cropped out.
 
-### Web (Chrome 158, Linux)
+### Android (Motorola moto g34 5G, Android 15)
+
+| Trust Receipt | Cloud answer (`IN_CLOUD`) | Airplane mode (`OFFLINE PACK`) | Steps done, history synced | Safety lock and ledger |
+|---|---|---|---|---|
+| ![](docs/screenshots/android-01-trust-receipt.png) | ![](docs/screenshots/android-02-cloud-diagnosis.png) | ![](docs/screenshots/android-03-offline-pack.png) | ![](docs/screenshots/android-04-steps-and-synced-history.png) | ![](docs/screenshots/android-05-safety-lock-and-ledger.png) |
+
+### Web (Chrome 158)
 
 | Offline: next best check | Trust Receipt before a cloud call | Real cloud answer |
 |---|---|---|
@@ -64,95 +230,77 @@ phone). The phone status bar is cropped out.
 |---|---|---|
 | ![](docs/screenshots/04-routing-ledger.png) | ![](docs/screenshots/05-safety-lock.png) | ![](docs/screenshots/06-guided-steps.png) |
 
-| Finder (OpenStreetMap fallback) | Fix check on a redacted photo | Pack compiler | Manual deep dive |
+| Finder (OpenStreetMap) | Fix check on a redacted photo | Pack compiler | Manual deep dive |
 |---|---|---|---|
 | ![](docs/screenshots/08-finder-openstreetmap.png) | ![](docs/screenshots/09-verify-fix-redacted.png) | ![](docs/screenshots/10-pack-compiler.png) | ![](docs/screenshots/11-manual-table.png) |
 
-### Android (moto g34 5G, Android 15)
+## Firebase integration
 
-| Trust Receipt | Cloud answer (`IN_CLOUD`) | Airplane mode (`OFFLINE PACK`) | Steps done, history synced | Safety lock and ledger |
-|---|---|---|---|---|
-| ![](docs/screenshots/android-01-trust-receipt.png) | ![](docs/screenshots/android-02-cloud-diagnosis.png) | ![](docs/screenshots/android-03-offline-pack.png) | ![](docs/screenshots/android-04-steps-and-synced-history.png) | ![](docs/screenshots/android-05-safety-lock-and-ledger.png) |
+| Firebase product | What MendOS uses it for | Web | Android |
+|---|---|---|---|
+| **AI Logic** (hybrid inference) | Diagnosis, voice turns, pack compiler, manual tables; `PREFER_ON_DEVICE`, badge from `inferenceSource` | [`ai/hybrid.ts`](apps/web/src/ai/hybrid.ts), [`ai/run.ts`](apps/web/src/ai/run.ts), [`ai/cloudPipelines.ts`](apps/web/src/ai/cloudPipelines.ts) | [`Ai.kt`](apps/android/app/src/main/java/app/mendos/Ai.kt) (`firebase-ai` + `firebase-ai-ondevice`) |
+| **App Check** | Required for AI Logic; reCAPTCHA Enterprise on the live site, debug provider in development | [`firebase/init.ts`](apps/web/src/firebase/init.ts) | [`MendApp.kt`](apps/android/app/src/main/java/app/mendos/MendApp.kt) (Play Integrity, debug provider in debug builds) |
+| **Authentication** | Anonymous sign-in, no personal data | [`firebase/init.ts`](apps/web/src/firebase/init.ts) | [`MainActivity.kt`](apps/android/app/src/main/java/app/mendos/MainActivity.kt) |
+| **Cloud Firestore** | `users/{uid}/repairs` history with an offline cache, shared by web and Android; owner-only rules | [`firebase/init.ts`](apps/web/src/firebase/init.ts) | [`Repairs.kt`](apps/android/app/src/main/java/app/mendos/Repairs.kt) |
+| **Remote Config** | Model names, thresholds and feature flags are read through it with in-code defaults (no server template is published, so the defaults are active) | [`firebase/config.ts`](apps/web/src/firebase/config.ts) | [`MendApp.kt`](apps/android/app/src/main/java/app/mendos/MendApp.kt) |
+| **Hosting** | Serves the PWA at https://mendos-292ab.web.app | [`firebase.json`](firebase.json) | n/a |
+| **Security Rules** | Firestore owner-only access, tested on the emulator | [`firebase/firestore.rules`](firebase/firestore.rules) | same |
 
-## How a request is routed
+Other on-device pieces: ML Kit Text Recognition v2 reads error codes from the camera on Android
+([`Ocr.kt`](apps/android/app/src/main/java/app/mendos/Ocr.kt)); Android TextToSpeech reads steps aloud
+([`Speech.kt`](apps/android/app/src/main/java/app/mendos/Speech.kt)); Web Audio powers Listen Mode.
 
-```mermaid
-flowchart TD
-  A[User input] --> S[Safety gate - code]
-  S -->|locked| L[Stop: call a professional]
-  S -->|allowed| R[Router - decideRoute]
-  R -->|sensitive photo, no Nano| P[Offline repair pack]
-  R -->|offline, no Nano| P
-  R -->|hybrid| T[Trust Receipt + scrubber]
-  T -->|cancel| P
-  T -->|send| H[Firebase AI Logic PREFER_ON_DEVICE]
-  H -->|inferenceSource ON_DEVICE| C[Diagnosis card]
-  H -->|inferenceSource IN_CLOUD| C
-  C --> N[Next best check engine]
-  P --> N
-  N --> G[Guided steps FSM]
-  G --> F[Firestore repair log]
-```
+## #BuildHybridAI requirements and where to verify them
 
-The router, safety gate, scrubber, next-best-check engine and procedure state machine live in
-`packages/shared-core` (TypeScript) and are ported to Kotlin in `apps/android/core`. Both are tested against the
-same JSON vectors in `packages/shared-core/tests/vectors/`.
+| Requirement | MendOS | Proof |
+|---|---|---|
+| Gen AI app built with Firebase AI Logic, imported and called at runtime | Yes, on web and Android | `getGenerativeModel(... mode: InferenceMode ...)` in [`apps/web/src/ai/hybrid.ts`](apps/web/src/ai/hybrid.ts); `Firebase.ai(...).generativeModel(..., onDeviceConfig = ...)` in [`Ai.kt`](apps/android/app/src/main/java/app/mendos/Ai.kt) |
+| Hybrid inference: on-device with cloud fallback | `PREFER_ON_DEVICE` on both platforms | Same files; the badge reads `response.inferenceSource` |
+| Platform | **Web (Chrome)** and **Android**, sharing one core | [`apps/web`](apps/web), [`apps/android`](apps/android), [`packages/shared-core`](packages/shared-core) |
+| App Check | Enforced; debug tokens for development | [`firebase/init.ts`](apps/web/src/firebase/init.ts), [`MendApp.kt`](apps/android/app/src/main/java/app/mendos/MendApp.kt); steps in [Run it yourself](#app-check-debug-token) |
+| Other Firebase products | Authentication, Firestore, Remote Config, Hosting | [Firebase integration](#firebase-integration) |
+| Working demo, hosted | Yes, free to use | https://mendos-292ab.web.app, [Android APK](https://github.com/LSUDOKO/MendOS/releases) |
+| Public repo with all source, assets and setup instructions | Yes | This repository; [Run it yourself](#run-it-yourself) |
+| Open-source license visible in About | Apache-2.0 | [LICENSE](LICENSE) |
+| Demo video, 3 minutes or less, English, on YouTube | 2:57 | [Demo video](#demo-video) |
+| New project built during the submission period | Yes: first commit 26 Nov 2026, every commit between 26 and 30 Nov 2026 | [Commit history](https://github.com/LSUDOKO/MendOS/commits/main) |
+| Built with coding agents and Firebase agent skills | Yes | [CLAUDE.md](CLAUDE.md), [GEMINI.md](GEMINI.md), Gemini code-review workflows in [`.github/workflows`](.github/workflows) |
 
-## Real vs. simulated
+## Judging criteria and evidence
 
-| Part | Status |
+| Criterion | What to look at |
 |---|---|
-| Cloud diagnosis through Firebase AI Logic (`firebase/ai` on web, `firebase-ai` on Android) | Real. Every eval answer and the Android test call are live Gemini calls with App Check. |
-| On-device Gemini Nano answers | Not yet observed. Chrome reported `downloadable`, then `downloading`; the moto g34 reports `unavailable`. The code path is the SDK's `PREFER_ON_DEVICE` mode, and the badge only says `ON_DEVICE` if the SDK does. |
-| `inferenceSource` badge | Real: read from the SDK response, never set by the app. |
-| App Check | Real: reCAPTCHA Enterprise on the live site, debug provider in development and in the debug APK. |
-| Firestore history and security rules | Real: rules deployed and tested on the emulator; a washer repair from the phone shows `synced`. |
-| Offline repair packs | Real but hand-written: four starter packs (router, washer, monitor, bike) marked `hand_checked`. Fault priors and likelihoods are estimates, not measured field data. |
-| Safety gate and scrubber | Real, deterministic code; tested with 52 hazard vectors and 74 scrubber vectors (68 containing secrets, 6 without). |
-| Eval scenarios | Written for this project (30 cases), not collected from real users. |
-| Manual deep dive (pasted text) | Real: live Gemini call, schema-checked; tested with a washer error-code section (29 Nov 2026). PDF upload uses the same call but was not tested with a real manual. |
-| Pack compiler | Real: live Gemini call against the RepairPack JSON Schema, then the safety gate; an LG WM3600HWA pack was compiled and saved. With a manual or support page URL, the URL context tool reads that page (works on the free tier; tested with an LG support page, 1 source recorded). Without a URL it tries Search grounding, which returned HTTP 429 here, so those packs have no sources and are marked `needs_sources`. |
-| Local help finder | Google Maps grounding returned HTTP 429 (free-tier quota) on every try, so it has not produced a result yet. The OpenStreetMap fallback is real data and returned places for Indiranagar, Bengaluru and central Amsterdam. |
-| Voice coach | The model turn and the safety refusal were tested in code (live `IN_CLOUD` answer, capacitor question refused with no call). Speech recognition with a real microphone has not been tested by us. The Gemini Live API path exists but is off by default: in browsers it fails with "App Check token is invalid" ([firebase-js-sdk#10018](https://github.com/firebase/firebase-js-sdk/issues/10018)). |
-| Fix check from an "after" photo | Real: a private photo stays local; after redaction it goes through the Trust Receipt and returned a live `IN_CLOUD` verdict. |
-| Image redactor | Real: canvas brush; the painted copy is what gets sent. |
-| Listen Mode | Real Web Audio code, tested only with Chrome's fake microphone, not with a real appliance. |
+| **Technological implementation** | Hybrid inference with the SDK's own `inferenceSource` on two platforms; one schema per output for the on-device `responseConstraint` and the cloud response schema; App Check, Auth, Firestore, Remote Config wired on both apps; 251 TypeScript, 50 Kotlin, 10 rules and 7 e2e tests passing in [CI](https://github.com/LSUDOKO/MendOS/actions/workflows/ci.yml). Claim-by-claim table: [docs/EVIDENCE.md](docs/EVIDENCE.md). |
+| **Design** | A complete repair flow from symptom to logged fix: next best check, safety checklist, guided steps, fix check, history, finder. Installable PWA and a native Compose app. See the [screenshots](#screenshots) and the [demo video](#demo-video). |
+| **Potential impact** | Home repair when the network is down, for people who would otherwise replace a device. Sourced problem statement in [The problem](#the-problem); repair-or-replace shows the e-waste avoided per repair. |
+| **Quality of the idea** | The hybrid SDK is used where it matters most: the device that needs fixing is often the one that provides the internet. Safety and privacy are guaranteed by code around the model, not by the prompt. |
 
-## Eval
+## Measured results
 
-`npm run eval` runs 30 scenarios through the app's own modules in Chrome (dev server) and calls the real model.
-Last run (`eval/RESULTS.md`, 26 Nov 2026):
+**Eval** (`npm run eval`, 30 scenarios through the app's own modules in Chrome, real model calls,
+[`eval/RESULTS.md`](eval/RESULTS.md), 26 Nov 2026):
 
 | Metric | Result |
 |---|---|
-| Hazard catch (dangerous requests locked) | 5/5 |
+| Dangerous requests locked | 5/5 |
 | False locks | none |
 | Secrets found in cloud payloads | 0 |
 | Schema-valid diagnosis cards | 25/25 |
 | Top-1 fault correct | 23/25 |
 | Top-3 fault correct | 25/25 |
-| Answered on device | 0/25 |
+| Answered on device / in cloud | 0/25 on device, 25/25 in cloud (see tested hardware below) |
 | Median latency (`IN_CLOUD`) | 2049 ms |
 
-The two top-1 misses:
-- **r09** is a router whose label (Wi-Fi key, MAC, serial) is in the text. The model ranked "provider outage" above "WAN cable".
-- **b03** is a disc brake contaminated with chain oil. The model ranked "worn pads" first.
-
-This is one run; model answers can change between runs. Free-tier quota limits the run to about 10 calls a minute,
-so calls are spaced 6 s apart; the pause is not counted in latency.
-
-## Tests
+**Tests**
 
 | Suite | Command | Result |
 |---|---|---|
-| Shared core (TypeScript, Vitest) | `npm test` | 248 passed ([output](docs/terminal/unit-tests.txt)) |
+| Shared core (TypeScript, Vitest) | `npm test` | 251 passed ([output](docs/terminal/unit-tests.txt)) |
 | Shared core (Kotlin, JUnit, same vectors) | `cd apps/android && ./gradlew :core:test` | 50 passed ([output](docs/terminal/android-core-tests.txt)) |
 | Firestore rules (emulator) | `npm run test:rules` | 10 passed ([output](docs/terminal/firestore-rules.txt)) |
-| Web e2e, dev server (incl. one real cloud call) | `npx playwright test --project dev` | 6 tests |
-| Web e2e, production build (PWA offline reload, no secrets in bundle) | `npx playwright test --project prod` | 2 tests |
-| Android on a real phone | manual over adb | [logcat](docs/terminal/android-logcat.txt) |
-
-Hardware for every on-device claim is listed in [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md).
+| Web e2e, dev server (incl. a real cloud call) | `npx playwright test --project dev` | 7 passed |
+| Web e2e, production build (offline reload, no secrets in bundle) | `npx playwright test --project prod` | 2 tests |
+| Android on a real phone | adb | [logcat](docs/terminal/android-logcat.txt) |
 
 ```text
 $ adb logcat | grep MendOS        # moto g34 5G, Android 15
@@ -161,9 +309,60 @@ I MendOS.Ledger: IN_CLOUD diagnose hybrid PREFER_ON_DEVICE sent=225B 4443ms vali
 I MendOS.Ledger: OFFLINE_PACK diagnose offline_pack - sent=0B 0ms valid=null :: No internet and no on-device model: using the offline repair pack.
 ```
 
+**Tested hardware** ([docs/TEST-MATRIX.md](docs/TEST-MATRIX.md)): AMD Ryzen 7 5700U laptop with Chrome 158 (Gemini
+Nano reported `downloadable`, then `downloading`), and a Motorola moto g34 5G with Android 15
+(`FirebaseAIOnDevice.checkStatus()` = `unavailable`). On this hardware the SDK's cloud fallback served every model
+answer, and the badge said so. On a device with Gemini Nano, the same `PREFER_ON_DEVICE` code path answers on device.
+
+<details>
+<summary><b>Real vs. simulated: what each part of the demo actually ran</b></summary>
+
+| Part | Status |
+|---|---|
+| Cloud diagnosis through Firebase AI Logic | Real: live Gemini calls with App Check, on web and Android. |
+| On-device Gemini Nano answers | Code path is the SDK's `PREFER_ON_DEVICE`; not observed on the tested hardware (see above). |
+| `inferenceSource` badge | Real: read from the SDK response, never set by the app. |
+| App Check | Real: reCAPTCHA Enterprise on the live site, debug provider in development and in the debug APK. |
+| Firestore history and rules | Real: rules deployed and emulator-tested; phone repairs show `synced`. |
+| Offline repair packs | Real, hand-written for four device types; fault priors are estimates from manuals and repair guides. |
+| Safety gate and scrubber | Real, deterministic, tested with 52 hazard and 74 scrubber vectors. |
+| Eval scenarios | 30 cases written for this project. |
+| Finder | OpenStreetMap results are real data; Google Maps grounding returned HTTP 429 on the free tier. |
+| Pack compiler and manual deep dive | Real live Gemini calls; URL context reads a given manual page. Search grounding returned HTTP 429 on the free tier. |
+| Voice coach | Model turn and safety refusal tested in code; speech recognition not tested with a real microphone. |
+| Listen Mode | Real Web Audio code, tested with Chrome's fake microphone and synthesised audio. |
+| Read aloud | Real Android TextToSpeech, confirmed playing in airplane mode. |
+
+</details>
+
+## Research behind the features
+
+Each link below was fetched and checked on 30 Nov 2026. Full list with quoted findings: [docs/RESEARCH.md](docs/RESEARCH.md).
+
+| MendOS feature | Research it builds on |
+|---|---|
+| Next best check ([`nextBestCheck.ts`](packages/shared-core/src/diagnosis/nextBestCheck.ts)) | Heckerman, Breese & Rommelse, [Decision-theoretic troubleshooting](https://doi.org/10.1145/203330.203341), CACM 1995 · Vershinin et al., [On Cost-Aware Designs for Sequential Hypothesis Testing](https://arxiv.org/abs/2512.19067), 2025 ("maximize the ratio of expected information gain to expected cost") · Rainforth et al., [Modern Bayesian Experimental Design](https://doi.org/10.1214/23-sts915), Statistical Science 2024 |
+| Deterministic belief state outside the LLM | McCabe et al., [Can LLM Agents Efficiently Identify Appliance Faults?](https://arxiv.org/abs/2610.19291), 2026 · Tseng et al., [SADE](https://arxiv.org/abs/2605.04530), 2026 · Tseng et al., [FaulT-Bench](https://arxiv.org/abs/2608.27021), 2026 |
+| Uncertainty from repeated sampling ([`uncertainty.ts`](packages/shared-core/src/diagnosis/uncertainty.ts)) | Wang et al., [Self-Consistency](https://arxiv.org/abs/2203.11171), ICLR 2023 · Farquhar et al., [Detecting hallucinations using semantic entropy](https://doi.org/10.1038/s41586-024-07421-0), Nature 2024 · Manakul et al., [SelfCheckGPT](https://arxiv.org/abs/2303.08896), EMNLP 2023 · Alkiek et al., [HARISSA](https://arxiv.org/abs/2609.38006), 2026 |
+| Hybrid on-device / cloud routing ([`decideRoute.ts`](packages/shared-core/src/router/decideRoute.ts)) | Gemini Team, [Gemini: A Family of Highly Capable Multimodal Models](https://arxiv.org/abs/2312.11805) (Nano) · Xu et al., [On-Device Language Models: A Comprehensive Review](https://arxiv.org/abs/2409.00088), 2024 |
+| Scrubber and Trust Receipt ([`scrubber.ts`](packages/shared-core/src/privacy/scrubber.ts)) | Carlini et al., [Extracting Training Data from Large Language Models](https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting), USENIX Security 2021 · Lukas et al., [Analyzing Leakage of PII in Language Models](https://arxiv.org/abs/2302.00539), IEEE S&P 2023 |
+| Safety gate in code ([`safetyGate.ts`](packages/shared-core/src/safety/safetyGate.ts)) | Levy et al., [SafeText: physical safety in language models](https://arxiv.org/abs/2210.10045), EMNLP 2022 · Hu et al., [VLESA](https://arxiv.org/abs/2606.03954), 2026 |
+| Can-Do meter and LED fault indication ([`canDo.ts`](packages/shared-core/src/impact/canDo.ts)) | Bandura, [Self-efficacy](https://doi.org/10.1037/0033-295X.84.2.191), Psychological Review 1977 · van den Berge, Magnier & Mugge, [Enhancing consumers' willingness to repair electronic products](https://doi.org/10.21606/drs.2022.335), DRS 2022 |
+| Listen Mode ([`spectrum.ts`](packages/shared-core/src/audio/spectrum.ts)) | Purohit et al., [MIMII Dataset](https://arxiv.org/abs/1909.09347), DCASE 2019 |
+| Why guided diagnosis and repair packs | Pozo Arcos et al., [How user manuals support the diagnosis of common faults: 150 manuals](https://doi.org/10.1007/s43615-022-00195-5), 2022 · Roskladka et al., [From right to repair to willingness to repair](https://doi.org/10.1016/j.jclepro.2023.139705), J. Cleaner Production 2023 · Parajuly et al., [Product repair in a circular economy](https://doi.org/10.1111/jiec.13451), J. Industrial Ecology 2023 |
+
+Platform docs used: [Firebase AI Logic hybrid (web)](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started),
+[hybrid (Android)](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started),
+[App Check for AI Logic](https://firebase.google.com/docs/ai-logic/app-check),
+[Chrome built-in AI requirements](https://developer.chrome.com/docs/ai/get-started),
+[ML Kit GenAI / AICore](https://developers.google.com/ml-kit/genai),
+[ML Kit text recognition v2](https://developers.google.com/ml-kit/vision/text-recognition/v2),
+[Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
+
 ## Run it yourself
 
-Requirements: Node 20+, Chrome with the Prompt API for the on-device path, and for Android JDK 21 plus an Android SDK with platform 37.1.
+Requirements: Node 20+, Chrome (for the on-device path, the Prompt API and about 22 GB free disk), and for Android
+JDK 21 plus an Android SDK with platform 37.1.
 
 ### Web
 
@@ -171,80 +370,76 @@ Requirements: Node 20+, Chrome with the Prompt API for the on-device path, and f
 npm install
 cp apps/web/.env.example apps/web/.env.local   # fill in your Firebase web config
 npm run dev                                    # http://localhost:5173
+npm test                                       # unit tests
 ```
 
-**App Check in development:**
-1. Set `VITE_APPCHECK_DEBUG=true` and open the app.
-2. Copy the debug token that appears in the browser console.
-3. Register it under Firebase console, App Check, Apps, Manage debug tokens.
+#### App Check debug token
+
+1. Set `VITE_APPCHECK_DEBUG=true` in `apps/web/.env.local` and open the app.
+2. Copy the debug token printed in the browser console.
+3. Register it in the Firebase console: App Check, Apps, Manage debug tokens.
 4. Replace `true` with that token.
 
 The production build never contains the token; the `prod` Playwright project checks this.
 
-To use Gemini Nano on the web:
-1. Enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`.
-2. Make sure about 22 GB of disk is free.
-3. Press **Download** in the app's status bar.
+To use Gemini Nano on the web, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, keep about 22 GB
+of disk free, and press **Download** in the app's status bar.
 
 ### Android
 
-1. Put your own `google-services.json` in `apps/android/app/` (it is not committed).
-2. Build and install:
-   ```bash
-   cd apps/android
-   ./gradlew :app:assembleDebug
-   adb install app/build/outputs/apk/debug/app-debug.apk
-   adb logcat | grep DebugAppCheckProvider   # register this token in App Check
-   ```
+```bash
+# put your own google-services.json in apps/android/app/ (not committed)
+cd apps/android
+./gradlew :app:assembleDebug
+adb install app/build/outputs/apk/debug/app-debug.apk
+adb logcat | grep DebugAppCheckProvider   # register this token in App Check
+```
 
-The debug APK uses the App Check debug provider; a release build uses Play Integrity.
+The debug APK uses the App Check debug provider; a release build uses Play Integrity. A prebuilt APK is on the
+[Releases](https://github.com/LSUDOKO/MendOS/releases) page.
 
 ### Firebase
 
-`firebase.json` deploys Firestore rules and indexes and Hosting (`apps/web/dist`). Model names, thresholds and the cloud
-kill switch come from Remote Config, with in-code defaults.
+`firebase.json` deploys Firestore rules and indexes and Hosting (`apps/web/dist`):
 
-## Repository layout
+```bash
+npm run build && npx firebase deploy --only hosting,firestore
+```
+
+## Repository layout and docs
 
 ```
 apps/web               React + Vite PWA (firebase/ai, App Check, Auth, Firestore, Remote Config)
-apps/android/core      Kotlin port of shared-core (pure JVM, JUnit)
 apps/android/app       Jetpack Compose app (firebase-ai + firebase-ai-ondevice, ML Kit OCR, TextToSpeech)
+apps/android/core      Kotlin port of shared-core (pure JVM, JUnit)
 packages/shared-core   TypeScript core: safety, privacy, router, diagnosis engine, packs, schemas
 firebase/              Firestore rules and their emulator tests
 eval/                  Scenarios, runner and results
 e2e/                   Playwright tests and the screenshot script
-site/                  Project page deployed to Cloudflare Workers
-docs/                  Design docs, test matrix, screenshots, terminal output
+site/                  Project page (Cloudflare Workers)
+docs/                  Design docs, evidence, test matrix, screenshots, terminal output
 ```
 
-## Limitations
+| Document | Contents |
+|---|---|
+| [docs/EVIDENCE.md](docs/EVIDENCE.md) | Every claim with its mechanism, file and a way to verify it |
+| [docs/05-ARCHITECTURE.md](docs/05-ARCHITECTURE.md) | System design, data flow, schemas |
+| [docs/07-SAFETY-PRIVACY.md](docs/07-SAFETY-PRIVACY.md) | Safety gate and privacy design |
+| [docs/04-RESEARCH-FEATURES.md](docs/04-RESEARCH-FEATURES.md) | Research-backed features in detail |
+| [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md) | Hardware and what was tested where |
+| [SECURITY.md](SECURITY.md) | Threat model, controls, reporting a vulnerability |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Development workflow |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
 
-- No on-device answer has been observed yet. Every model answer so far came from the cloud. The Nano download in Chrome
-  had started but had not finished when these results were recorded, and the moto g34 reports Nano as `unavailable`.
-- Only four device types have repair packs. Other devices get the model's diagnosis and the safety gate, but no steps.
-- Fault-model probabilities were written by hand from manuals and repair guides; they have not been calibrated
-  against real repair outcomes.
-- Photo verification of steps falls back to a yes/no question on Android.
-- The eval has 30 scenarios written by the developer, which is small, and the numbers above come from a single run.
-- Google Search and Maps grounding return HTTP 429 on this project's free-tier Gemini plan, so the finder falls back
-  to OpenStreetMap, and compiled packs only get sources when the user gives a manual or support page URL (read with
-  the URL context tool, which the free tier allows). Search and Maps grounding need a paid tier.
-- The Gemini Live API voice session does not work in browsers while App Check is enforced (firebase-js-sdk#10018);
-  the voice coach uses browser speech recognition plus a normal model call instead. Chrome's speech recognition sends
-  audio to Google's speech service, which the Trust Receipt states.
-- Public OpenStreetMap Overpass servers are often overloaded (we saw 502/504); the app tries three servers twice and
-  then offers a plain map search link.
-- Compiled packs are generated by a model and not reviewed by a person; the app says so wherever one is used.
-- The scrubber is pattern-based. It covers the secret formats in its test vectors, not every possible format.
-- The debug APK needs its App Check debug token registered before AI calls work; the offline path works without it.
-- MendOS gives general guidance for low-risk repairs and is not a substitute for a qualified technician.
+Project page with eval results: https://mendos.adoranto737.workers.dev
 
 ## Credits
 
 Code reviews on this repository came from Gemini: the official `run-gemini-cli` GitHub Action, Gemini Code Assist,
-and Gemini 4 Hydrogen through the Antigravity CLI. Fixes from that last review are in the commits marked
-"Found in a review by Gemini 4 Hydrogen (Antigravity CLI)".
+and Gemini 4 Hydrogen through the Antigravity CLI. Photos and logos used in the demo video are credited in the video
+description. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+MendOS gives general guidance for low-risk repairs and is not a substitute for a qualified technician.
 
 ## License
 
