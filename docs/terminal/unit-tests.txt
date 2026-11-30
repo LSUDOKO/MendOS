@@ -11,7 +11,7 @@
 
 
  Test Files  15 passed (15)
-      Tests  248 passed (248)
-   Start at  00:01:29
-   Duration  563ms (import 66%, transform 17%, tests 12%, worker 5%)
+      Tests  251 passed (251)
+   Start at  18:12:47
+   Duration  827ms (import 60%, transform 25%, tests 11%, worker 4%)
 
