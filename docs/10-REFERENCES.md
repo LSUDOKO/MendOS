@@ -45,21 +45,21 @@ Patterns: a named audience; the AI architecture answers the problem's constraint
 
 | Feature | Paper | Link |
 |---|---|---|
-| R1, R2 | McCabe, Lukens, Huang — *Can LLM Agents Efficiently Identify Appliance Faults? Insights From Diagnosing a Simulated Appliance* (CoffeeBench), Oct 2026 | https://www.alphaxiv.org/abs/2610.19291 |
-| R2 | Alkiek et al. — *HARISSA: Inference-Time Self-Checks for Efficient and Safe Local Language Model Deployment*, Sep 2026 | https://www.alphaxiv.org/abs/2609.38006 |
-| R3 | Tseng et al. — *FaulT-Bench: Benchmarking Network Troubleshooting LLM Agents under Unreliable User Tickets*, Aug 2026 | https://www.alphaxiv.org/abs/2608.27021 |
-| R4 | Tseng et al. — *SADE: Symptom-Aware Diagnostic Escalation for LLM-Based Network Troubleshooting*, May 2026 | https://www.alphaxiv.org/abs/2605.04530 |
-| R5 | Zahid et al. — *ProcAgent: An Agentic Framework for Procedural Task Guidance on Edge with Human-in-the-Loop*, 2026 | https://www.alphaxiv.org/abs/2607.24770 |
-| R5 (related) | *RegulAR: Graph-Grounded Error Recognition and Assistance for Procedural Tasks in AR*, Aug 2026 | https://www.alphaxiv.org/abs/2608.26715 |
-| R6 | Hu, Pan et al. — *VLESA: Vision-Language Embodied Safety Agent for Human Activity Monitoring*, Jun 2026 | https://www.alphaxiv.org/abs/2606.03954 |
-| R7 | Purohit et al. — *MIMII Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection*, 2019 | https://www.alphaxiv.org/abs/1909.09347 |
-| R7 | *On-Edge Acoustic Continual Anomaly Detection: A Cross-Platform Comparative Study*, Nov 2026 | https://www.alphaxiv.org/abs/2611.15465 |
-| R7 | *OutlierNets: Compact Deep Autoencoders for On-Device Acoustic Anomaly Detection*, 2021 | https://www.alphaxiv.org/abs/2104.00528 |
-| R1 (related) | *ActiveMedAgent: Cost-Aware Trajectory Learning for Multimodal Medical Diagnosis*, Oct 2026 | https://www.alphaxiv.org/abs/2610.11140 |
-| R1 (related) | *On Cost-Aware Designs for Sequential Hypothesis Testing*, Dec 2025 | https://www.alphaxiv.org/abs/2512.19067 |
-| Router design | *ComplianceGate: Classifier-Gated Multi-Tier LLM Routing for Inference in Regulated Industries*, Jun 2026 | https://www.alphaxiv.org/abs/2606.31163 |
-| Router design | *P2Skill: Privacy Preserving Skill Distillation for Cloud-Local LLM Inference Systems*, Aug 2026 | https://www.alphaxiv.org/abs/2608.14094 |
-| Router design | *HybridInfer: Thermal-Aware RL Tier Routing for On-Device, Edge, and Cloud LLM Inference*, 2026 | https://www.alphaxiv.org/abs/2609.30270 |
+| R1, R2 | McCabe, Lukens, Huang — *Can LLM Agents Efficiently Identify Appliance Faults? Insights From Diagnosing a Simulated Appliance* (CoffeeBench), Oct 2026 | https://arxiv.org/abs/2610.19291 |
+| R2 | Alkiek et al. — *HARISSA: Inference-Time Self-Checks for Efficient and Safe Local Language Model Deployment*, Sep 2026 | https://arxiv.org/abs/2609.38006 |
+| R3 | Tseng et al. — *FaulT-Bench: Benchmarking Network Troubleshooting LLM Agents under Unreliable User Tickets*, Aug 2026 | https://arxiv.org/abs/2608.27021 |
+| R4 | Tseng et al. — *SADE: Symptom-Aware Diagnostic Escalation for LLM-Based Network Troubleshooting*, May 2026 | https://arxiv.org/abs/2605.04530 |
+| R5 | Zahid et al. — *ProcAgent: An Agentic Framework for Procedural Task Guidance on Edge with Human-in-the-Loop*, 2026 | https://arxiv.org/abs/2607.24770 |
+| R5 (related) | *RegulAR: Graph-Grounded Error Recognition and Assistance for Procedural Tasks in AR*, Aug 2026 | https://arxiv.org/abs/2608.26715 |
+| R6 | Hu, Pan et al. — *VLESA: Vision-Language Embodied Safety Agent for Human Activity Monitoring*, Jun 2026 | https://arxiv.org/abs/2606.03954 |
+| R7 | Purohit et al. — *MIMII Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection*, 2019 | https://arxiv.org/abs/1909.09347 |
+| R7 | *On-Edge Acoustic Continual Anomaly Detection: A Cross-Platform Comparative Study*, Nov 2026 | https://arxiv.org/abs/2611.15465 |
+| R7 | *OutlierNets: Compact Deep Autoencoders for On-Device Acoustic Anomaly Detection*, 2021 | https://arxiv.org/abs/2104.00528 |
+| R1 (related) | *ActiveMedAgent: Cost-Aware Trajectory Learning for Multimodal Medical Diagnosis*, Oct 2026 | https://arxiv.org/abs/2610.11140 |
+| R1 (related) | *On Cost-Aware Designs for Sequential Hypothesis Testing*, Dec 2025 | https://arxiv.org/abs/2512.19067 |
+| Router design | *ComplianceGate: Classifier-Gated Multi-Tier LLM Routing for Inference in Regulated Industries*, Jun 2026 | https://arxiv.org/abs/2606.31163 |
+| Router design | *P2Skill: Privacy Preserving Skill Distillation for Cloud-Local LLM Inference Systems*, Aug 2026 | https://arxiv.org/abs/2608.14094 |
+| Router design | *HybridInfer: Thermal-Aware RL Tier Routing for On-Device, Edge, and Cloud LLM Inference*, 2026 | https://arxiv.org/abs/2609.30270 |
 | R8 | van den Berge — *Enhancing consumers' willingness to repair electronic products: How design can nudge sustainable behaviour*, 2022 | https://scispace.com/papers/enhancing-consumers-willingness-to-repair-electronic-1pb4aov8 |
 | R8 | van den Berge, Magnier, Mugge — *Sparking the Repair "Can-Do" Attitude* | https://scispace.com/papers/sparking-the-repair-can-do-attitude-enhancing-users-n315jnbcj7z2 |
 | R8 | Roskladka, Jaegler, Miragliotta — *From "right to repair" to "willingness to repair"*, J. Cleaner Production 2023 | https://scispace.com/papers/from-right-to-repair-to-willingness-to-repair-exploring-66p40vwqp6 |
