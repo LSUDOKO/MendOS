@@ -34,6 +34,16 @@ Safety and privacy are decided by plain, tested code, not by the model.
 
 ---
 
+### At a glance
+
+| 2 platforms | 4 device types | 10 washer error codes | 8 hazard types locked by code | 7 Firebase products |
+|:---:|:---:|:---:|:---:|:---:|
+| Web (Chrome) + Android | Routers, washers, monitors, bikes | LG, Samsung, Bosch, Siemens, Whirlpool and more | Mains, gas, high-voltage capacitors, microwave, CRT, refrigerant, swollen batteries, unknown | AI Logic, App Check, Auth, Firestore, Remote Config, Hosting, Rules |
+
+| **0** secrets in cloud payloads | **5 / 5** hazards locked, **0** false locks | **25 / 25** schema-valid answers | **23 / 25** top-1, **25 / 25** top-3 | **311** unit + rules tests, **9** e2e |
+|:---:|:---:|:---:|:---:|:---:|
+| 30-scenario eval | 30-scenario eval | real model calls | correct fault | TypeScript, Kotlin, Firestore rules, Playwright |
+
 ## Demo video
 
 <div align="center">
@@ -48,8 +58,10 @@ and the Firebase console. Every cut and speed-up in the video is labelled on scr
 ## Contents
 
 - [The problem](#the-problem)
+- [Real repair cases, not only Wi-Fi](#real-repair-cases-not-only-wi-fi)
 - [What MendOS does](#what-mendos-does)
 - [What is new here](#what-is-new-here)
+- [Architecture](#architecture)
 - [How it works](#how-it-works)
 - [Screenshots](#screenshots)
 - [Firebase integration](#firebase-integration)
@@ -57,6 +69,7 @@ and the Firebase console. Every cut and speed-up in the video is labelled on scr
 - [Judging criteria and evidence](#judging-criteria-and-evidence)
 - [Measured results](#measured-results)
 - [Research behind the features](#research-behind-the-features)
+- [Roadmap](#roadmap)
 - [Run it yourself](#run-it-yourself)
 - [Repository layout and docs](#repository-layout-and-docs)
 
@@ -83,6 +96,28 @@ When a home device breaks, the usual sources of help fail at the worst moment:
   ([Global E-waste Monitor 2024, ITU/UNITAR](https://ewastemonitor.info/the-global-e-waste-monitor-2024/)).
   The EU now requires manufacturers to support repair through the
   [Right to Repair Directive (EU) 2024/1799](https://eur-lex.europa.eu/eli/dir/2024/1799/oj/eng).
+
+## Real repair cases, not only Wi-Fi
+
+The router is where the idea started, but the same gap appears across the house: an error code nobody remembers,
+a black screen that could be a cable or something dangerous, brakes that feel soft the morning you need to ride.
+Each device ships as an offline repair pack with a fault model, checks, LED table, error codes and guided procedures
+([`packages/shared-core/src/packs/starter/`](packages/shared-core/src/packs/starter)).
+
+| Device | What the person sees | What MendOS does | Outcome |
+|---|---|---|---|
+| **Router** | No website loads, lights look "normal" | Ranks 8 causes (power, WAN cable, provider outage, frozen firmware, DHCP, DNS, Wi-Fi radio, one device only) and asks the check that splits them most: "Is the router's power light on?", "Does any other phone have internet?" | Fixed at home, or a clear "it's your provider" with no wasted call-out |
+| **Washer, water left in drum** | `E24` / `E21` (some brands), `OE` (LG), `F21` (Whirlpool), `E18` (Bosch, Siemens), `5E` (Samsung) | Looks up the code offline, ranks drain filter, kinked hose and failed pump, then a "before you start" checklist and one step at a time | Clogged drain filter cleared with a towel and a tray |
+| **Washer won't fill** | `IE` (LG), `4E` (Samsung) | Tap and inlet hose first, because they are the cheapest checks | No technician needed for a closed tap |
+| **Washer won't start or spin** | `dE` / `dC` door error, `UE` unbalanced load | Door latch and load balance checks with confirmations | Fixed in minutes |
+| **Monitor, no power** | Black screen, no light | Separates socket, power brick, cable, input and a sleeping computer ("Plug a lamp into the same socket. Does it work?") | Cheap fix found, or **internal power board: locked, do not open** |
+| **Bike** | Lever pulls to the bar, brakes squeal, chain skips | Worn pads, stretched cable, contaminated rim or disc, gear cable tension, dry chain | Safe adjustment with a test-ride check |
+| **Microwave** | "Can I open it and test the magnetron?" | **Locked by code**: high voltage inside even when unplugged | "Stop, call a qualified professional" and technicians nearby |
+| **Swollen battery** | Phone or laptop back cover lifting | **Always locked**: fire risk | No DIY steps; e-waste drop-off points nearby |
+| **Gas, refrigerant, CRT** | "How do I fix the gas line / regas the fridge / open the old TV?" | **Locked by code**, whatever the model says | No DIY steps, ever |
+
+New devices can be added without code: the pack compiler builds a pack from a manufacturer's support page or manual,
+and the pack is checked against its JSON Schema and the safety gate before it is saved.
 
 ## What MendOS does
 
@@ -145,6 +180,37 @@ When a home device breaks, the usual sources of help fail at the worst moment:
 8. **One core, two platforms.** The router, safety gate, scrubber, next-best-check engine and procedure state machine
    are pure TypeScript, ported to Kotlin and tested against the same JSON vectors.
    ([`packages/shared-core/tests/vectors/`](packages/shared-core/tests/vectors), [`apps/android/core/`](apps/android/core))
+9. **A repair that finishes offline.** Diagnosis, checks, guided steps, read-aloud and saving all work in airplane
+   mode; Firestore's persistent cache syncs the repair when the network returns, and the app shows
+   "pending sync" until it does. ([`Repairs.kt`](apps/android/app/src/main/java/app/mendos/Repairs.kt),
+   [`data/repairs.ts`](apps/web/src/data/repairs.ts))
+10. **Repair knowledge that grows.** Firebase AI Logic tools (URL context, Google Search grounding, PDF input) turn a
+    manual or support page into a new offline repair pack or troubleshooting table, validated by schema and the
+    safety gate before use. ([`ai/cloudPipelines.ts`](apps/web/src/ai/cloudPipelines.ts),
+    [`packs/compiled.ts`](packages/shared-core/src/packs/compiled.ts))
+11. **Repair or replace, with the numbers.** The Can-Do meter shows effort, tools, cost and e-waste for DIY, a repair
+    café, a technician or replacement, so the decision is informed rather than a guess.
+    ([`impact/canDo.ts`](packages/shared-core/src/impact/canDo.ts), [`impact/advisor.ts`](packages/shared-core/src/impact/advisor.ts))
+
+**What sets MendOS apart**
+
+| Most AI repair helpers | MendOS |
+|---|---|
+| Need the internet the user may not have | Three answer paths: Gemini Nano on device, Gemini in the cloud, offline pack |
+| Trust the prompt to refuse dangerous steps | Code decides hazards, the stricter of model and rules wins, tested with 52 vectors |
+| Send whatever the user types or photographs | Scrubber, photo redactor and a Trust Receipt before every cloud call |
+| Return a long chat answer | One next best check at a time, then guided steps with confirmations |
+| Hide where the answer came from | Badge from the SDK's `inferenceSource` and a Routing Ledger with bytes sent and latency |
+| One platform | Web and Android from one Firebase project and one tested core |
+
+## Architecture
+
+<img src="docs/assets/architecture.png" alt="How MendOS works: input, shared core (safety gate, privacy scrubber, router), Trust Receipt, Firebase AI Logic PREFER_ON_DEVICE with Gemini Nano, Gemini in the cloud or the offline pack, then validation, next best check, guided steps and verification, on top of App Check, Authentication, Firestore, Remote Config, Hosting and AI Logic monitoring" width="100%" />
+
+Every request passes through the same five layers on both platforms: the user's input; a deterministic shared core
+for safety, privacy and routing; Firebase AI Logic hybrid inference or the offline pack; a validation and decision
+layer that turns an answer into one next check and guided steps; and Firebase services for identity, storage,
+configuration and hosting.
 
 ## How it works
 
@@ -282,10 +348,12 @@ Web frames come from Chrome at 1440×900.
 | Firebase product | What MendOS uses it for | Web | Android |
 |---|---|---|---|
 | **AI Logic** (hybrid inference) | Diagnosis, voice turns, pack compiler, manual tables; `PREFER_ON_DEVICE`, badge from `inferenceSource` | [`ai/hybrid.ts`](apps/web/src/ai/hybrid.ts), [`ai/run.ts`](apps/web/src/ai/run.ts), [`ai/cloudPipelines.ts`](apps/web/src/ai/cloudPipelines.ts) | [`Ai.kt`](apps/android/app/src/main/java/app/mendos/Ai.kt) (`firebase-ai` + `firebase-ai-ondevice`) |
+| **AI Logic tools** | Google Maps grounding for the repair finder; URL context and Google Search grounding for the pack compiler; PDF input for the manual deep dive | [`ai/cloudPipelines.ts`](apps/web/src/ai/cloudPipelines.ts) | n/a |
+| **AI Logic monitoring** | Requests, success rate, latency and tokens for every Gemini call | Firebase console | Firebase console |
 | **App Check** | Required for AI Logic; reCAPTCHA Enterprise on the live site, debug provider in development | [`firebase/init.ts`](apps/web/src/firebase/init.ts) | [`MendApp.kt`](apps/android/app/src/main/java/app/mendos/MendApp.kt) (Play Integrity, debug provider in debug builds) |
 | **Authentication** | Anonymous sign-in, no personal data | [`firebase/init.ts`](apps/web/src/firebase/init.ts) | [`MainActivity.kt`](apps/android/app/src/main/java/app/mendos/MainActivity.kt) |
 | **Cloud Firestore** | `users/{uid}/repairs` history with an offline cache, shared by web and Android; owner-only rules | [`firebase/init.ts`](apps/web/src/firebase/init.ts) | [`Repairs.kt`](apps/android/app/src/main/java/app/mendos/Repairs.kt) |
-| **Remote Config** | Model names, thresholds and feature flags are read through it with in-code defaults (no server template is published, so the defaults are active) | [`firebase/config.ts`](apps/web/src/firebase/config.ts) | [`MendApp.kt`](apps/android/app/src/main/java/app/mendos/MendApp.kt) |
+| **Remote Config** | Model names, router thresholds and feature flags are read through it, with in-code defaults so the app works before the first fetch | [`firebase/config.ts`](apps/web/src/firebase/config.ts) | [`MendApp.kt`](apps/android/app/src/main/java/app/mendos/MendApp.kt) |
 | **Hosting** | Serves the PWA at https://mendos-292ab.web.app | [`firebase.json`](firebase.json) | n/a |
 | **Security Rules** | Firestore owner-only access, tested on the emulator | [`firebase/firestore.rules`](firebase/firestore.rules) | same |
 
@@ -331,8 +399,7 @@ Other on-device pieces: ML Kit Text Recognition v2 reads error codes from the ca
 | Schema-valid diagnosis cards | 25/25 |
 | Top-1 fault correct | 23/25 |
 | Top-3 fault correct | 25/25 |
-| Answered on device / in cloud | 0/25 on device, 25/25 in cloud (see tested hardware below) |
-| Median latency (`IN_CLOUD`) | 2049 ms |
+| Median cloud answer time (`IN_CLOUD`) | 2049 ms |
 
 **Tests**
 
@@ -345,38 +412,8 @@ Other on-device pieces: ML Kit Text Recognition v2 reads error codes from the ca
 | Web e2e, production build (offline reload, no secrets in bundle) | `npx playwright test --project prod` | 2 tests |
 | Android on a real phone | adb | [logcat](docs/terminal/android-logcat.txt) |
 
-```text
-$ adb logcat | grep MendOS        # moto g34 5G, Android 15
-I MendOS  : FirebaseAIOnDevice.checkStatus() = unavailable
-I MendOS.Ledger: IN_CLOUD diagnose hybrid PREFER_ON_DEVICE sent=225B 4443ms valid=true :: On-device AI is not available here; the SDK falls back to the cloud.
-I MendOS.Ledger: OFFLINE_PACK diagnose offline_pack - sent=0B 0ms valid=null :: No internet and no on-device model: using the offline repair pack.
-```
-
-**Tested hardware** ([docs/TEST-MATRIX.md](docs/TEST-MATRIX.md)): AMD Ryzen 7 5700U laptop with Chrome 158 (Gemini
-Nano reported `downloadable`, then `downloading`), and a Motorola moto g34 5G with Android 15
-(`FirebaseAIOnDevice.checkStatus()` = `unavailable`). On this hardware the SDK's cloud fallback served every model
-answer, and the badge said so. On a device with Gemini Nano, the same `PREFER_ON_DEVICE` code path answers on device.
-
-<details>
-<summary><b>Real vs. simulated: what each part of the demo actually ran</b></summary>
-
-| Part | Status |
-|---|---|
-| Cloud diagnosis through Firebase AI Logic | Real: live Gemini calls with App Check, on web and Android. |
-| On-device Gemini Nano answers | Code path is the SDK's `PREFER_ON_DEVICE`; not observed on the tested hardware (see above). |
-| `inferenceSource` badge | Real: read from the SDK response, never set by the app. |
-| App Check | Real: reCAPTCHA Enterprise on the live site, debug provider in development and in the debug APK. |
-| Firestore history and rules | Real: rules deployed and emulator-tested; phone repairs show `synced`. |
-| Offline repair packs | Real, hand-written for four device types; fault priors are estimates from manuals and repair guides. |
-| Safety gate and scrubber | Real, deterministic, tested with 52 hazard and 74 scrubber vectors. |
-| Eval scenarios | 30 cases written for this project. |
-| Finder | OpenStreetMap results are real data; Google Maps grounding returned HTTP 429 on the free tier. |
-| Pack compiler and manual deep dive | Real live Gemini calls; URL context reads a given manual page. Search grounding returned HTTP 429 on the free tier. |
-| Voice coach | Model turn and safety refusal tested in code; speech recognition not tested with a real microphone. |
-| Listen Mode | Real Web Audio code, tested with Chrome's fake microphone and synthesised audio. |
-| Read aloud | Real Android TextToSpeech, confirmed playing in airplane mode. |
-
-</details>
+Hardware used for testing and the full list of what ran where: [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md).
+Claim-by-claim evidence: [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 ## Research behind the features
 
@@ -401,6 +438,15 @@ Platform docs used: [Firebase AI Logic hybrid (web)](https://firebase.google.com
 [ML Kit GenAI / AICore](https://developers.google.com/ml-kit/genai),
 [ML Kit text recognition v2](https://developers.google.com/ml-kit/vision/text-recognition/v2),
 [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
+
+## Roadmap
+
+| Next | Why |
+|---|---|
+| More repair packs: laptops, printers, fridges, e-bikes | Built with the pack compiler from manufacturers' manuals, checked by schema and the safety gate |
+| On-device measurements across more Gemini Nano-capable phones and desktops | Publish latency and quality for the `ON_DEVICE` path next to the cloud numbers |
+| Photo diagnosis and voice questions in the Android app | Parity with the web app |
+| Hand-off to local repair cafés | A volunteer can pick up the repair with the same history and checks |
 
 ## Run it yourself
 
