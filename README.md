@@ -211,28 +211,71 @@ Deeper design notes: [docs/05-ARCHITECTURE.md](docs/05-ARCHITECTURE.md),
 
 ## Screenshots
 
-All images are captured from the running apps (`e2e/screenshots.mjs` for the web, `adb exec-out screencap` for the
-phone). The phone status bar is cropped out.
+Every image is a frame from the recordings used in the demo video, captured on 29 and 30 November 2026 from the current
+build. Phone frames come from screen recordings on a Motorola moto g34 5G (Android 15); the status bar is cropped out.
+Web frames come from Chrome at 1440×900.
 
-### Android (Motorola moto g34 5G, Android 15)
+### Android: a router fix online, with the cloud
 
-| Trust Receipt | Cloud answer (`IN_CLOUD`) | Airplane mode (`OFFLINE PACK`) | Steps done, history synced | Safety lock and ledger |
+| 1. Pick the device | 2. Describe it (a Wi-Fi key slips in) | 3. Trust Receipt masks the key before sending | 4. Next best check | 5. Ledger: `IN_CLOUD`, 248 B sent |
 |---|---|---|---|---|
-| ![](docs/screenshots/android-01-trust-receipt.png) | ![](docs/screenshots/android-02-cloud-diagnosis.png) | ![](docs/screenshots/android-03-offline-pack.png) | ![](docs/screenshots/android-04-steps-and-synced-history.png) | ![](docs/screenshots/android-05-safety-lock-and-ledger.png) |
+| <img src="docs/screenshots/android/01-home.png" width="170" alt="1. Pick the device" /> | <img src="docs/screenshots/android/02-describe.png" width="170" alt="2. Describe it (a Wi-Fi key slips in)" /> | <img src="docs/screenshots/android/03-trust-receipt.png" width="170" alt="3. Trust Receipt masks the key before sending" /> | <img src="docs/screenshots/android/05-next-check.png" width="170" alt="4. Next best check" /> | <img src="docs/screenshots/android/06-ledger-in-cloud.png" width="170" alt="5. Ledger: `IN_CLOUD`, 248 B sent" /> |
 
-### Web (Chrome 158)
+### Android: airplane mode, no network at all
 
-| Offline: next best check | Trust Receipt before a cloud call | Real cloud answer |
-|---|---|---|
-| ![](docs/screenshots/01-router-offline-next-check.png) | ![](docs/screenshots/02-trust-receipt.png) | ![](docs/screenshots/03-cloud-diagnosis.png) |
-
-| Routing Ledger | Safety lock | Guided steps |
-|---|---|---|
-| ![](docs/screenshots/04-routing-ledger.png) | ![](docs/screenshots/05-safety-lock.png) | ![](docs/screenshots/06-guided-steps.png) |
-
-| Finder (OpenStreetMap) | Fix check on a redacted photo | Pack compiler | Manual deep dive |
+| 1. Offline pack answers, 0 bytes sent | 2. Checks continue, read aloud on device | 3. Repair saved, "pending sync" | 4. Back online: "synced" to Firestore |
 |---|---|---|---|
-| ![](docs/screenshots/08-finder-openstreetmap.png) | ![](docs/screenshots/09-verify-fix-redacted.png) | ![](docs/screenshots/10-pack-compiler.png) | ![](docs/screenshots/11-manual-table.png) |
+| <img src="docs/screenshots/android/07-airplane-offline-pack.png" width="170" alt="1. Offline pack answers, 0 bytes sent" /> | <img src="docs/screenshots/android/08-airplane-next-check.png" width="170" alt="2. Checks continue, read aloud on device" /> | <img src="docs/screenshots/android/16-pending-sync.png" width="170" alt="3. Repair saved, "pending sync"" /> | <img src="docs/screenshots/android/17-synced.png" width="170" alt="4. Back online: "synced" to Firestore" /> |
+
+### Android: washing machine error E24, from code to logged fix
+
+| 1. Type the error code | 2. Most likely cause and safety checklist | 3. Guided steps, one at a time | 4. Verify each step | 5. Fixed and saved | 6. Ledger and synced history |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/android/09-washer-error-code.png" width="150" alt="1. Type the error code" /> | <img src="docs/screenshots/android/10-before-you-start.png" width="150" alt="2. Most likely cause and safety checklist" /> | <img src="docs/screenshots/android/11-guided-steps.png" width="150" alt="3. Guided steps, one at a time" /> | <img src="docs/screenshots/android/12-verify-step.png" width="150" alt="4. Verify each step" /> | <img src="docs/screenshots/android/13-fixed-and-saved.png" width="150" alt="5. Fixed and saved" /> | <img src="docs/screenshots/android/14-history-synced.png" width="150" alt="6. Ledger and synced history" /> |
+
+### Android: dangerous repair locked
+
+| Monitor: "Stop, call a qualified professional" |
+|---|
+| <img src="docs/screenshots/android/15-safety-lock.png" width="200" alt="Monitor: "Stop, call a qualified professional"" /> |
+
+### Web: photo diagnosis with privacy
+
+| 1. Describe and attach a photo | 2. Paint over private details | 3. Trust Receipt before sending | 4. Cloud answer (`CLOUD · Gemini`) and next check |
+|---|---|---|---|
+| <img src="docs/screenshots/web/01-describe-with-photo.png" width="230" alt="1. Describe and attach a photo" /> | <img src="docs/screenshots/web/02-redact-photo.png" width="230" alt="2. Paint over private details" /> | <img src="docs/screenshots/web/03-trust-receipt.png" width="230" alt="3. Trust Receipt before sending" /> | <img src="docs/screenshots/web/04-cloud-answer.png" width="230" alt="4. Cloud answer (`CLOUD · Gemini`) and next check" /> |
+
+### Web: secrets never leave the device
+
+| 1. Wi-Fi key and MAC replaced with placeholders | 2. Cancel: offline pack answers instead |
+|---|---|
+| <img src="docs/screenshots/web/05-receipt-masks-wifi-key.png" width="440" alt="1. Wi-Fi key and MAC replaced with placeholders" /> | <img src="docs/screenshots/web/06-offline-pack-next-check.png" width="440" alt="2. Cancel: offline pack answers instead" /> |
+
+### Web: from diagnosis to verified fix
+
+| 1. Error code lookup and cloud answer | 2. Can-Do meter and repair vs. replace | 3. Verify the fix by LED rhythm | 4. Fixed and logged |
+|---|---|---|---|
+| <img src="docs/screenshots/web/07-washer-error-code.png" width="230" alt="1. Error code lookup and cloud answer" /> | <img src="docs/screenshots/web/08-cando-repair-or-replace.png" width="230" alt="2. Can-Do meter and repair vs. replace" /> | <img src="docs/screenshots/web/09-verify-led.png" width="230" alt="3. Verify the fix by LED rhythm" /> | <img src="docs/screenshots/web/10-fixed-logged.png" width="230" alt="4. Fixed and logged" /> |
+
+### Web: help nearby, packs, sound and impact
+
+| 1. Safety lock on a monitor | 2. Technicians nearby (OpenStreetMap, no AI) | 3. Register a device | 4. Offline pack compiled from its manual |
+|---|---|---|---|
+| <img src="docs/screenshots/web/11-safety-lock.png" width="230" alt="1. Safety lock on a monitor" /> | <img src="docs/screenshots/web/12-finder-openstreetmap.png" width="230" alt="2. Technicians nearby (OpenStreetMap, no AI)" /> | <img src="docs/screenshots/web/13-asset-vault-pack.png" width="230" alt="3. Register a device" /> | <img src="docs/screenshots/web/14-pack-compiled.png" width="230" alt="4. Offline pack compiled from its manual" /> |
+
+| 5. Listen Mode: sound anomaly found | 6. Repair history and impact | 7. Test scenarios at /#/judges |
+|---|---|---|
+| <img src="docs/screenshots/web/15-listen-mode.png" width="300" alt="5. Listen Mode: sound anomaly found" /> | <img src="docs/screenshots/web/16-history-impact.png" width="300" alt="6. Repair history and impact" /> | <img src="docs/screenshots/web/17-judges-sandbox.png" width="300" alt="7. Test scenarios at /#/judges" /> |
+
+### Firebase console (project `mendos-292ab`)
+
+| Two apps: Android and Web | App Check enforced on Firebase AI Logic | AI Logic monitoring: real Gemini requests |
+|---|---|---|
+| <img src="docs/screenshots/firebase/01-project-overview.png" width="300" alt="Two apps: Android and Web" /> | <img src="docs/screenshots/firebase/02-app-check-enforced.png" width="300" alt="App Check enforced on Firebase AI Logic" /> | <img src="docs/screenshots/firebase/03-ai-logic-monitoring.png" width="300" alt="AI Logic monitoring: real Gemini requests" /> |
+
+| Anonymous Authentication users | Firestore: a repair logged from the phone | Hosting: mendos-292ab.web.app (email blurred) |
+|---|---|---|
+| <img src="docs/screenshots/firebase/04-auth-anonymous.png" width="300" alt="Anonymous Authentication users" /> | <img src="docs/screenshots/firebase/05-firestore-repair-doc.png" width="300" alt="Firestore: a repair logged from the phone" /> | <img src="docs/screenshots/firebase/06-hosting.png" width="300" alt="Hosting: mendos-292ab.web.app (email blurred)" /> |
 
 ## Firebase integration
 
